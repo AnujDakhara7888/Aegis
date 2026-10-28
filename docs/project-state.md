@@ -32,10 +32,14 @@ followed by one genuine SBUnix kernel denial; SBUnix work remains blocked on sou
   and referenced-payload set.
 - Append and open-run recovery refuse any run containing a manifest. A sealed
   derived index can be rebuilt only after expected-key verification.
-- Proposed, unimplemented v2 contracts preserve v1 while adding source sequence,
+- Proposed v2 contracts preserve v1 while adding source sequence,
   process/agent identity, request correlation, predecessor-in-canonical hashing,
   binary segments, record checksums, signed checkpoints, capability/proxy boundaries,
   side-effect-safe replay, and a source-gated kernel-host transport decision.
+- The first Phase 1A slice now implements the isolated event v2 structure,
+  validation, canonical encoder, domain-separated hash, field-sensitivity tests,
+  and three permanent Go/Python vectors. It is not yet accepted for SBUnix because
+  the required independent C checker and target toolchain are unavailable.
 
 ## Important invariants established
 
@@ -68,10 +72,10 @@ default Go build cache, so Go commands used
 |---|---|
 | `gofmt -w internal/manifest internal/store internal/verify` | Completed |
 | `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed |
-| `go test ./...` through `make check` | All six implemented packages passed |
-| `go test -race ./...` through `make check` | All six implemented packages passed |
+| `go test ./...` through `make check` | All seven implemented packages passed |
+| `go test -race ./...` through `make check` | All seven implemented packages passed |
 | `go vet ./...` through `make check` | Passed with no diagnostics |
-| `python3 -m unittest discover -s scripts -p 'test_*.py' -v` | 3 tests passed; 4 event fixtures and 3 manifest fixtures checked |
+| `python3 -m unittest discover -s scripts -p 'test_*.py' -v` | 4 tests passed; 4 v1 event, 3 v2 event, and 3 manifest fixtures checked |
 | `go test -coverpkg=./internal/manifest,./internal/store,./internal/verify ...` | Passed; combined statement coverage 79.7% |
 | `git diff --check` | Passed |
 

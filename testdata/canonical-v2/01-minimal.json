@@ -1,0 +1,24 @@
+{
+  "name": "minimal recorder event",
+  "event": {
+    "encoding_version": 2,
+    "schema_version": 2,
+    "run_id": "run-1",
+    "event_id": "event-1",
+    "source": "RECORDER",
+    "source_instance_id": "recorder-1",
+    "source_sequence": 1,
+    "recorder_sequence": 1,
+    "kind": "RUN_STARTED",
+    "phase": "START",
+    "observed_at_unix_nano": 0,
+    "payload_size": 0,
+    "policy_decision": "NONE",
+    "side_effect_class": "NONE",
+    "replay_behavior": "UNSPECIFIED",
+    "previous_event_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "attributes": {}
+  },
+  "canonical_hex": "41454749532d4556454e542d5632000200020000000572756e2d31000000076576656e742d310000020000000a7265636f726465722d31000000000000000100000000000000010001000400000000000000000000000000000000000000000000000000010001000100000000000000000000000000000000000000000000000000000000000000000000000000",
+  "event_hash": "21d1e16e304d4dd4cc0271e16fd753531e352d7f462a9689a6bdd5674379b1d2"
+}

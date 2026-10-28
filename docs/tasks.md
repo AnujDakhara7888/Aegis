@@ -63,7 +63,10 @@
 - [ ] Obtain the exact SBUnix repository, branch/commit, and build instructions.
 - [ ] Inspect user processes, syscalls, process structure, scheduler, allocator,
   filesystem, devices, QEMU configuration, host communication, and tests.
-- [ ] Freeze exact event v2 bytes, enum assignments, limits, and permanent vectors.
+- [ ] Complete event v2 acceptance with an independent C checker on the verified
+  SBUnix toolchain.
+- [x] Freeze proposed event v2 bytes in Go/Python with three permanent vectors;
+  keep ADR 0006 proposed until the independent C checker runs with SBUnix tooling.
 - [ ] Freeze exact segment header/record/checksum/rotation/checkpoint formats.
 - [ ] Decide the disposable SQLite driver and dependency policy.
 - [ ] Reorder or disable obsolete scheduled work that bypasses the kernel gate.

@@ -75,5 +75,51 @@ source/process/correlation fields. Its proposed domains are `AEGIS-EVENT-V2` for
 the byte layout and `AEGIS-EVENT-HASH-V2` for hashing. Record checksums, event
 hashes, signatures, and JSON presentation remain outside the canonical bytes.
 
-No v2 writer may be merged until exact bytes and independent Go/C/Python fixtures
-are reviewed. Existing v1 fixtures are never regenerated to imitate v2.
+V2 uses the same primitive encodings as v1. Its exact field order is:
+
+| Order | Field | Encoding |
+|---|---|---|
+| 1 | domain | literal 14 ASCII bytes `AEGIS-EVENT-V2` |
+| 2 | encoding_version | u16, exactly 2 |
+| 3 | schema_version | u16, exactly 2 |
+| 4 | run_id | string |
+| 5 | event_id | string |
+| 6 | parent_event_id | optional(string) |
+| 7 | source | u16 enum, retaining v1 assignments |
+| 8 | source_instance_id | string |
+| 9 | source_sequence | u64, >= 1 |
+| 10 | recorder_sequence | u64, >= 1 |
+| 11 | kind | u16 enum, retaining v1 assignments |
+| 12 | phase | u16 enum, retaining v1 assignments |
+| 13 | process_id | optional(u64), present value >= 1 |
+| 14 | agent_id | optional(string) |
+| 15 | source_monotonic_tick | optional(u64) |
+| 16 | observed_at_unix_nano | i64 metadata |
+| 17 | request_id | optional(string) |
+| 18 | input_hash | optional(digest) |
+| 19 | output_hash | optional(digest) |
+| 20 | payload_hash | optional(digest) |
+| 21 | payload_size | u64 |
+| 22 | capability_id | optional(string) |
+| 23 | policy_decision | u16 enum |
+| 24 | side_effect_class | u16 enum |
+| 25 | replay_behavior | u16 enum |
+| 26 | idempotency_key | optional(string) |
+| 27 | previous_event_hash | digest |
+| 28 | attributes count | u32 |
+| 29 | attributes | sorted string key/value pairs |
+
+`source_instance_id` is required because source sequence and monotonic ticks have
+meaning only inside one source lifetime. Source and recorder sequence start at one.
+An absent payload hash requires size zero; a present hash may refer to a zero-byte
+blob. Process ID is optional for events without a process and positive when present.
+
+Compute:
+
+```text
+SHA256(ASCII("AEGIS-EVENT-HASH-V2") || canonical_event_v2)
+```
+
+V2 retains v1 limits for identifiers, optional strings, attributes, and payloads.
+No v2 segment writer may be merged until independent Go/C/Python fixtures are
+reviewed. Existing v1 fixtures are never regenerated to imitate v2.
