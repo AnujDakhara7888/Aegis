@@ -1,14 +1,16 @@
 # Project state
 
-Updated: 2026-10-17 (America/New_York).
+Updated: 2026-10-28 (America/New_York).
 
-Current milestone: Milestone 2A signed sealing complete. The previous recorder
-core milestone is committed as `18a1de3`. The signed-sealing changes described
-below are uncommitted and have not been pushed.
+Current milestone: runtime v1 signed sealing is complete and committed as
+`035b23b`. Phase 0B cross-layer design correction is active locally and has not
+been pushed. The next implementation gate is a versioned segmented recorder path,
+followed by one genuine SBUnix kernel denial; SBUnix work remains blocked on source.
 
 ## What exists now
 
-- A documented project contract, threat model, roadmap, limitations, and five ADRs.
+- A documented runtime v1 contract, expanded threat model, revised phase gates,
+  five accepted v1 ADRs, and seven proposed cross-layer ADRs.
 - Strict version-one event types, canonical bytes, permanent Go/Python vectors,
   domain-separated SHA-256 links, and an append-only file-backed recorder store.
 - Content-addressed payloads, full open-run verification, conservative crash-tail
@@ -30,6 +32,10 @@ below are uncommitted and have not been pushed.
   and referenced-payload set.
 - Append and open-run recovery refuse any run containing a manifest. A sealed
   derived index can be rebuilt only after expected-key verification.
+- Proposed, unimplemented v2 contracts preserve v1 while adding source sequence,
+  process/agent identity, request correlation, predecessor-in-canonical hashing,
+  binary segments, record checksums, signed checkpoints, capability/proxy boundaries,
+  side-effect-safe replay, and a source-gated kernel-host transport decision.
 
 ## Important invariants established
 
@@ -103,7 +109,8 @@ encrypted. Public-key distribution remains a deployment responsibility.
 
 Open decisions: final GitHub namespace and license review before publication;
 public-key distribution, rotation and revocation; external run inventory/anchoring;
-actual SBUnix source and audit bridge; filesystem durability characterization.
+actual SBUnix repository/revision and audit bridge; exact v2 bytes and segment
+limits; disposable SQLite driver; filesystem durability characterization.
 
 ## Reproduction
 
@@ -117,30 +124,26 @@ make check
 This command does not start a service, create production credentials, contact a
 model, or perform a financial operation. Tests create only temporary test keys.
 
-## Recommended commit
+## Current local checkpoint
 
-Use one commit for this coherent format-and-implementation milestone:
+The approved Phase 0B documentation correction should be committed locally as:
 
 ```text
-feat: sign and verify sealed Aegis runs
+docs: define Aegis cross-layer v2 architecture gates
 ```
 
-It contains ADR 0005, the frozen manifest contract and vectors, key generation,
-atomic sealing, expected-key verification, authenticated sealed-index rebuild,
-tamper/failure tests, and updated project documentation. Do not push until the
-repository and publication claims receive the planned review.
+It preserves implemented v1 contracts, adds proposed ADRs 0006–0012, and records
+the SBUnix blocker. It contains no kernel or v2 implementation claim. Do not push
+this checkpoint as a finished kernel milestone.
 
 ## Exact next-session prompt
 
-Continue Aegis with the remaining Milestone 2 local-service slice. Read
-`docs/project-state.md`, `docs/tasks.md`, all ADRs, and the storage, recovery,
-signature, threat-model, and limitations documents before editing. Preserve event
-schema v1, manifest schema v1, and all permanent vectors. Specify the HTTP contract
-first, then implement a loopback-only authenticated Go service with bounded request
-bodies and headers, structured errors, server timeouts, graceful shutdown, and
-endpoints for health, run creation, event append, sealing, and verification. Add a
-small `aegisctl` and standard-library Python SDK only after the server boundary is
-tested. Use cryptographic randomness and restrictive token permissions. Do not
-implement replay, kernel changes, React, SQLite, protobuf, OpenTelemetry, cloud
-deployment, or publish/push. Run formatting, Go tests, race detection, vet, Python
-tests, secret checks, and update this ledger with exact evidence.
+Continue Aegis Phase 0B/1A. Preserve all v1 bytes and vectors. If the SBUnix source
+has been supplied, inspect it completely and replace proposed transport/capability
+assumptions with cited source facts before kernel code. Otherwise freeze exact event
+v2 bytes and segment v2 header/record/checksum/rotation/checkpoint contracts, add
+independent fixtures, and implement only the minimal recorder path required for the
+future denial event. Do not start HTTP, replay, proxy, policy, UI, transparency,
+kernel mocks, publication, or pushing around the missing source. Run all existing
+checks plus new vector, corruption, truncation, and recovery tests, then update this
+ledger with exact evidence.

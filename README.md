@@ -7,9 +7,10 @@ and an operating-system operation. Aegis aims to connect that causal history to
 capability enforcement and safe replay. The eventual local invoice demonstration
 will use deterministic mock models and simulated payments, without paid APIs.
 
-**Current stage:** Milestone 2A signed sealing. This is a tested local storage
-library with authenticated sealed-run verification, not an operational service
-or a complete security boundary yet. See
+**Current stage:** runtime v1 signed sealing is complete; cross-layer Phase 0B
+design correction is active. This is a tested local storage library with
+authenticated sealed-run verification, not an operational service or a complete
+security boundary yet. See
 [project state](docs/project-state.md) for executed checks and
 [tasks](docs/tasks.md) for acceptance criteria.
 
@@ -20,6 +21,11 @@ idempotent retries, a rebuildable derived index, Ed25519 recorder keys, atomic
 signed manifests, and expected-key sealed-run verification. HTTP, CLI, SDK,
 replay, kernel enforcement, and the UI are future milestones. There is no runnable
 invoice demo yet and no performance claim.
+
+The proposed cross-layer event and segmented-storage formats are version two.
+Version one remains frozen and readable. Kernel work is blocked until the actual
+SBUnix repository, revision, build configuration, and tests are available; a
+host-generated event is never described as kernel enforcement.
 
 ## Architecture
 

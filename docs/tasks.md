@@ -50,3 +50,28 @@
 
 - [ ] Authenticate non-health routes; enforce body/header/time limits.
 - [ ] End-to-end deterministic invoice trace with causal edges, mock labels.
+
+### Phase 0B cross-layer design correction — active
+
+- [x] Re-inspect the complete runtime repository and verify the SBUnix source is absent.
+- [x] Preserve event/storage/manifest v1 rather than silently rewriting frozen bytes.
+- [x] Propose event schema v2 and segmented storage v2 as separate versions.
+- [x] Define replay/side-effect, capability/budget, and transport decision contracts.
+- [x] Add proposed ADRs for event v2, segments, transport, capabilities, replay,
+  trusted proxy, and optional transparency.
+- [x] Expand the threat model and limitations without claiming kernel support.
+- [ ] Obtain the exact SBUnix repository, branch/commit, and build instructions.
+- [ ] Inspect user processes, syscalls, process structure, scheduler, allocator,
+  filesystem, devices, QEMU configuration, host communication, and tests.
+- [ ] Freeze exact event v2 bytes, enum assignments, limits, and permanent vectors.
+- [ ] Freeze exact segment header/record/checksum/rotation/checkpoint formats.
+- [ ] Decide the disposable SQLite driver and dependency policy.
+- [ ] Reorder or disable obsolete scheduled work that bypasses the kernel gate.
+
+### Phase 1B thin-kernel go/no-go
+
+- [ ] Bind one real SBUnix user process to an Aegis run.
+- [ ] Install one process-bound capability and deny one unauthorized operation.
+- [ ] Emit a structured denial through a bounded kernel ring and verified channel.
+- [ ] Ingest, canonicalize, segment, verify, and display the denial in Go.
+- [ ] Automate the complete QEMU path and framing/correlation failure cases.

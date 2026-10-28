@@ -71,3 +71,18 @@ DecodeInput for untrusted data, not a bare json.Unmarshal into structs.
 Validation is structural. It does not enforce policy, authenticate source labels,
 verify digest content, or infer permission from a kind/phase/replay label. Stronger
 cross-event semantics belong to later store/proxy milestones.
+
+## Proposed schema v2
+
+Schema v1 is frozen and remains readable. Cross-layer ingestion requires a new
+version rather than changes to v1. Proposed v2 adds explicit encoding version,
+source-local sequence, recorder sequence, optional process and agent identity,
+request/correlation ID, and the predecessor hash inside canonical event bytes.
+
+The v2 payload is a bounded canonical content reference: explicit absence or a
+SHA-256 digest and byte length. Large raw bytes remain in content-addressed storage.
+Wall-clock observation remains metadata and never establishes causal order.
+
+Before implementation, the exact v2 field order, limits, enum additions, JSON
+projection, and C ABI must be frozen in ADR 0006 and permanent Go/C/Python vectors.
+V1 and v2 records may not be mixed inside one run.

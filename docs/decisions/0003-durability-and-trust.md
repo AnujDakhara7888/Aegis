@@ -1,6 +1,7 @@
 # ADR 0003: File-backed authority and explicit trust
 
-Status: accepted; open-run storage implemented, signing deferred.
+Status: accepted for runtime v1; open-run storage and signing are implemented.
+ADR 0005 records sealing details. ADR 0007 proposes a separate storage v2.
 
 Context: durable acknowledgement, index rebuilding and authenticating sealed runs
 must be designed before a storage engine or API is introduced.

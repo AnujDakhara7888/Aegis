@@ -66,3 +66,14 @@ Golden files in testdata/canonical contain logical Events, expected canonical he
 expected previous hash, and expected event hash. Tests must not regenerate expected
 values. A separate Python standard-library implementation checks their bytes and
 hashes. Future C implementations must consume the same vectors.
+
+## Version two boundary
+
+Version one remains frozen. The expanded kernel contract will use a distinct v2
+encoding whose canonical bytes include the previous event hash and the new
+source/process/correlation fields. Its proposed domains are `AEGIS-EVENT-V2` for
+the byte layout and `AEGIS-EVENT-HASH-V2` for hashing. Record checksums, event
+hashes, signatures, and JSON presentation remain outside the canonical bytes.
+
+No v2 writer may be merged until exact bytes and independent Go/C/Python fixtures
+are reviewed. Existing v1 fixtures are never regenerated to imitate v2.

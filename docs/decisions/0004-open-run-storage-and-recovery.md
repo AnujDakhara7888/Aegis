@@ -2,6 +2,9 @@
 
 Status: accepted for Milestone 1, 2026-10-17.
 
+Historical scope: this ADR defines storage v1. ADR 0005 later implemented sealed
+manifests; ADR 0007 proposes a separate segmented storage v2 without rewriting v1.
+
 ## Context
 
 The canonical event and hash-link formats are frozen, but a trustworthy recorder
@@ -79,5 +82,6 @@ Every append currently rescans and verifies its run, favoring correctness and a
 small auditable implementation over throughput. This is intentionally inefficient
 and will be measured before any indexing or caching optimization. Process-crash
 tests and `fsync` calls do not prove identical power-loss behavior on every
-filesystem. Cross-process writers, sealed manifests, external anchors, garbage
-collection of orphan blobs, and encrypted payload storage remain future work.
+filesystem. Cross-process writers, external anchors, garbage collection of orphan
+blobs, and encrypted payload storage remain future work. Sealed manifests were
+implemented later under ADR 0005.

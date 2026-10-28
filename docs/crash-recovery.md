@@ -38,3 +38,15 @@ ambiguous manifest publication, and response loss after successful synchronizati
 They also construct incomplete, complete-without-newline, complete-invalid, and
 malformed tails. Actual power-loss testing and filesystem-specific durability
 characterization remain future work.
+
+## Version two recovery requirements
+
+Segment v2 recovery uses record length and checksum framing rather than JSON parse
+classification. Recovery may truncate only an incomplete final record in the last
+open segment. A complete record with an invalid checksum, schema, event hash,
+predecessor, run binding, or sequence is preserved and reported as corruption.
+
+Signed checkpoints are atomically published after their covered segment state is
+synchronized. Recovery must classify side-effect operations as safe retry,
+reconciliation required, compensation/human intervention, or permanent failure;
+it must never blindly repeat an unknown irreversible dispatch.

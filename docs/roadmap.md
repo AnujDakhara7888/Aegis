@@ -4,14 +4,19 @@
 |---|---|
 | 0 Project contract — complete | Scaffold, explicit invariants, byte specifications, threat model, ADRs and task list |
 | 1 Recorder core — complete | Validated events, canonical vectors, hash chain, durable log/blob store, rebuildable index, recovery, verifier and fault tests |
-| 2 Local service/demo — sealing complete | Ed25519 seal complete; remaining: loopback authenticated HTTP, CLI, Python SDK, deterministic invoice agent and end-to-end one-command demo |
-| 3 Thin AgentOS | Inspect supplied SBUnix source, implement minimal filesystem denial, audit bridge and causal cross-layer demo |
-| 4 Replay/forking | Side-effect journal, recorded results, checkpoints/resume, lineage, substitutions, first divergence and fault injection |
-| 5 Broader authority | Delegation/attenuation/revocation, CPU/memory budgets, proxy, token/tool/payment budgets and scoped approvals |
-| 6 Inspection UI | React/TypeScript timeline, causal edges, comparisons and verification status |
-| 7 Evaluation/publication | Adversarial suite, reproducible measurements, docs/video, review license/history/secrets/claims, tagged release |
+| 0B Design correction — active | Preserve v1; specify cross-layer event/storage v2, transport gate, capabilities, replay, proxy, and limitations |
+| 1A Segmented recorder v2 | Canonical v2 vectors, binary segments, checksums, blobs, signed checkpoints and rebuildable index |
+| 1B Thin AgentOS — go/no-go | Inspect supplied SBUnix source, enforce one real denial, export it, record it and test the full QEMU path |
+| 2 Replay/recovery | Strict side-effect-free replay, checkpoints/resume, crash reconciliation, forks, substitutions and first divergence |
+| 3 Capability/proxy | Capability lifecycle, trusted proxy, destination/tool restrictions, expiry, revocation, idempotency and approvals |
+| 4 Resource budgets | Source-supported kernel budgets and proxy request/token/tool/cost budgets with boundary/concurrency tests |
+| 5 Candidate-policy evaluation | Training/held-out/adversarial corpora, candidate synthesis and counterfactual regression reports |
+| 6 Optional transparency | Merkle proofs, signed tree heads, persistent monitors and gossip only after prior gates pass |
+| 7 Publication | Reproducible evaluation, adversarial demos, exact limitations and measured claims only |
 
-Do not delay the kernel feasibility spike until all replay features exist.
+Do not start the HTTP service, replay, proxy, policy, UI, or transparency milestones
+around an unverified kernel assumption. Phase 1B is the first project-level
+go/no-go gate after the minimal v2 recorder path exists.
 No kernel work without actual source. No publishing/pushing until separately
 requested. Initial components use standard libraries and local simulated services.
 

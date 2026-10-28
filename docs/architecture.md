@@ -1,7 +1,8 @@
 # Architecture and invariants
 
-Status: Milestone 2A signed sealing implemented. Service, replay, and kernel
-enforcement remain future work.
+Status: Milestone 2A signed sealing implemented for runtime format v1. Phase 0
+design correction for cross-layer v2 is active. Service, replay, and kernel
+enforcement remain future work; kernel work is blocked on the SBUnix source.
 
 The Go Flight Recorder will accept EventInput, validate it, store payloads by
 SHA-256, assign authoritative fields, and append accepted Events. The Python agent
@@ -38,3 +39,31 @@ No server, replay engine, or enforcement boundary is implemented. The manifest
 signer and verifier are library APIs. The file store rescans authoritative state
 before each append; this favors a small, auditable reference implementation over
 throughput until measurements exist.
+
+## Revised cross-layer boundary
+
+The intended vertical path is:
+
+```text
+untrusted SBUnix process
+  -> syscall/device enforcement using a process-bound capability
+  -> bounded kernel event ring
+  -> privileged reader and verified framed host channel
+  -> Go host adapter
+  -> canonical segmented recorder
+  -> trusted proxy, replay engine, and CLI
+```
+
+SBUnix enforces only process identity, kernel-visible operations, host-channel
+access, and source-supported resource budgets. A trusted Go proxy enforces
+destinations, models, tools, approvals, request/token/tool/cost budgets, expiry,
+revocation, rate limits, and idempotency. Kernel and proxy decisions are separate
+events connected by run, process/agent, request, and causal identifiers.
+
+No transport, process-table location, syscall hook, or budget counter is selected
+until the actual SBUnix source is inspected. A host-generated `KERNEL` event label
+is not evidence of kernel enforcement.
+
+Event and storage v1 remain frozen and readable. The proposed cross-layer format is
+version two, described by ADRs 0006 and 0007, so existing runs and vectors are not
+silently reinterpreted.

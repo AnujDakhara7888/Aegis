@@ -24,7 +24,8 @@ that does not introduce a physical newline, and object-key ordering, preserve
 logical verification. Field changes do not. Strict parsing rejects ambiguous
 encodings. The implemented open-run verifier checks schema, contiguous sequence,
 run identity, unique event IDs, backward causal parents, every link, and referenced
-blob sizes/digests. Signed manifest coverage is deferred.
+blob sizes/digests. The sealed verifier additionally checks the signed event count,
+first and terminal anchors, referenced-blob set, completion state, and expected key.
 
 The current library append transaction runs under an in-process per-run lock:
 clone and validate; verify the authoritative run; resolve idempotency; publish the
@@ -66,3 +67,30 @@ status, seal time, key fingerprint, and signature algorithm. Verification requir
 an expected public key supplied outside the run directory. Once any manifest is
 present, append and open-run recovery refuse to alter the run. Sealing/recovery
 details are in the linked crash and signature specifications.
+
+## Proposed storage format v2
+
+Storage v1 remains readable. New cross-layer runs will use numbered binary segment
+files rather than rewriting JSONL runs:
+
+```text
+data/runs/<run-id>/
+  manifest.json
+  events-000001.aegislog
+  events-000002.aegislog
+  blobs/sha256/<digest>
+  checkpoints/<recorder-sequence>.checkpoint
+data/index/aegis.db
+```
+
+Each segment has a versioned run-bound header. Each bounded record has a length,
+canonical event v2 bytes, event hash, and CRC32C checksum. Only an incomplete final
+record in the final open segment may be truncated; a complete invalid record is
+corruption. Rotation rules and limits must be frozen before implementation.
+
+The durability contract distinguishes application acceptance, userspace buffering,
+OS write completion, file/directory synchronization, and inclusion in a signed
+checkpoint. The implementation may claim only the strongest completed stage.
+
+SQLite, if approved, is a disposable query index and never authoritative. It must
+be rebuildable from segments, blobs, checkpoints, and manifests.

@@ -21,3 +21,23 @@ Precise current claim: sealed runs are tamper-evident relative to the expected
 recorder public key. Open-run hashes remain unauthenticated: an attacker may
 recompute a whole chain or remove its tail. No protected execution, honest-recorder,
 or completeness claim is made.
+
+## Cross-layer scope for the next architecture
+
+In scope after the kernel slice exists: unauthorized filesystem or host-channel
+operations, forged or cross-process capability handles, revoked/closed handles,
+resource exhaustion, duplicate delivery, interrupted execution, recorder crash,
+truncated/corrupt records, post-hoc modification without the expected signing key,
+tool timeout/malformed results, changed model or tool behavior, and candidate-policy
+regressions.
+
+Out of scope unless separately implemented: compromised SBUnix or host kernels,
+host root controlling recorder and witnesses, stolen signing keys, hardware side
+channels, complete prompt-injection prevention, semantic correctness of model
+output, all covert channels, Byzantine consensus, and perfect reproduction of
+nondeterministic services.
+
+Record checksums detect torn or accidentally corrupt frames. Hash links detect
+changes relative to an anchored terminal state. Signatures authenticate covered
+state relative to an expected key. None proves event truth, observation completeness,
+or recorder/kernel honesty.
