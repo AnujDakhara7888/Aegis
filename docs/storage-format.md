@@ -88,6 +88,32 @@ canonical event v2 bytes, event hash, and CRC32C checksum. Only an incomplete fi
 record in the final open segment may be truncated; a complete invalid record is
 corruption. Rotation rules and limits must be frozen before implementation.
 
+The proposed exact segment v2 framing is:
+
+```text
+header =
+  ASCII("AEGIS-SEGMENT-V2")       # 16 bytes
+  u16(format_version = 2)
+  string(run_id)
+  u32(segment_number >= 1)
+  u64(first_recorder_sequence >= 1)
+  digest(previous_event_hash)
+  i64(created_at_unix_nano)       # metadata only
+  u32(crc32c(all prior header bytes))
+
+record =
+  u32(body_length)
+  canonical_event_v2
+  digest(event_hash)
+  u32(crc32c(length prefix || body))
+```
+
+`body_length` is canonical length plus 32 hash bytes. Canonical event bytes are
+limited to 128 KiB. Segments are limited to 16 MiB or 10,000 records, whichever
+would be reached first; rotation happens before writing a record that would exceed
+either limit. CRC32C uses the Castagnoli polynomial. Checksums are framing and
+accidental-corruption detectors, not authentication.
+
 The durability contract distinguishes application acceptance, userspace buffering,
 OS write completion, file/directory synchronization, and inclusion in a signed
 checkpoint. The implementation may claim only the strongest completed stage.

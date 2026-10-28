@@ -67,7 +67,12 @@
   SBUnix toolchain.
 - [x] Freeze proposed event v2 bytes in Go/Python with three permanent vectors;
   keep ADR 0006 proposed until the independent C checker runs with SBUnix tooling.
-- [ ] Freeze exact segment header/record/checksum/rotation/checkpoint formats.
+- [ ] Complete segment v2 acceptance with permanent fixtures, rotation, recovery,
+  checkpoint details, and independent format verification.
+- [x] Implement and test the proposed segment header, bounded record, CRC32C,
+  strict event decode, event hash, run/sequence/source/chain, and truncation checks.
+- [ ] Add permanent segment fixtures, file rotation, synchronized append/recovery,
+  signed checkpoints, and complete cross-segment verification.
 - [ ] Decide the disposable SQLite driver and dependency policy.
 - [ ] Reorder or disable obsolete scheduled work that bypasses the kernel gate.
 

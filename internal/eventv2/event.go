@@ -10,8 +10,9 @@ import (
 )
 
 const (
-	EncodingVersion uint16 = 2
-	SchemaVersion   uint16 = 2
+	EncodingVersion   uint16 = 2
+	SchemaVersion     uint16 = 2
+	MaxCanonicalBytes        = 128 << 10
 )
 
 // Event is the complete logical content covered by the v2 event hash. EventHash,

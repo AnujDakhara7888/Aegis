@@ -40,6 +40,11 @@ followed by one genuine SBUnix kernel denial; SBUnix work remains blocked on sou
   validation, canonical encoder, domain-separated hash, field-sensitivity tests,
   and three permanent Go/Python vectors. It is not yet accepted for SBUnix because
   the required independent C checker and target toolchain are unavailable.
+- The second Phase 1A slice implements strict canonical decoding plus the proposed
+  segment v2 header and record codec. It checks CRC32C, event hashes, run identity,
+  recorder/source sequences, duplicate event IDs, predecessor links, size limits,
+  and truncated versus corrupt data. This is an in-memory format layer, not yet a
+  durable rotating segment store.
 
 ## Important invariants established
 
@@ -72,11 +77,12 @@ default Go build cache, so Go commands used
 |---|---|
 | `gofmt -w internal/manifest internal/store internal/verify` | Completed |
 | `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed |
-| `go test ./...` through `make check` | All seven implemented packages passed |
-| `go test -race ./...` through `make check` | All seven implemented packages passed |
+| `go test ./...` through `make check` | All eight implemented packages passed |
+| `go test -race ./...` through `make check` | All eight implemented packages passed |
 | `go vet ./...` through `make check` | Passed with no diagnostics |
 | `python3 -m unittest discover -s scripts -p 'test_*.py' -v` | 4 tests passed; 4 v1 event, 3 v2 event, and 3 manifest fixtures checked |
 | `go test -coverpkg=./internal/manifest,./internal/store,./internal/verify ...` | Passed; combined statement coverage 79.7% |
+| `go test -coverprofile=... ./internal/eventv2 ./internal/segment` | Passed; combined v2 foundation statement coverage 82.9% |
 | `git diff --check` | Passed |
 
 Tests directly cover:

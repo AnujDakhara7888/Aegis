@@ -217,3 +217,37 @@ func TestEveryLogicalFieldChangesHash(t *testing.T) {
 		})
 	}
 }
+
+func TestCanonicalDecodeRoundTripAndRejections(t *testing.T) {
+	e := sampleEvent()
+	e.AgentID = pointer("agent-1")
+	e.Attributes = map[string]string{"a": "1", "é": "世界"}
+	canonical, err := Canonical(e)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := DecodeCanonical(canonical)
+	if err != nil || !reflect.DeepEqual(decoded, e) {
+		t.Fatalf("round trip failed: %+v, %v", decoded, err)
+	}
+
+	for name, candidate := range map[string][]byte{
+		"truncated": append([]byte(nil), canonical[:len(canonical)-1]...),
+		"trailing":  append(append([]byte(nil), canonical...), 0),
+		"domain":    append([]byte{'X'}, canonical[1:]...),
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := DecodeCanonical(candidate); err == nil {
+				t.Fatal("accepted invalid canonical bytes")
+			}
+		})
+	}
+
+	// Parent presence follows run/event strings. Only 0 and 1 are legal.
+	invalidPresence := append([]byte(nil), canonical...)
+	parentPresenceOffset := len(CanonicalDomain) + 2 + 2 + 4 + len(e.RunID) + 4 + len(e.EventID)
+	invalidPresence[parentPresenceOffset] = 2
+	if _, err := DecodeCanonical(invalidPresence); err == nil {
+		t.Fatal("accepted invalid optional presence byte")
+	}
+}

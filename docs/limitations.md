@@ -43,3 +43,8 @@ verified. The installed host QEMU binary does not change that fact.
 The proposed event/storage v2 formats are design work until permanent vectors and
 implementations land. Existing v1 JSONL runs are not binary segments and must not
 be described as satisfying the v2 segment contract.
+
+The event v2 encoder/decoder and segment frame codec are implemented locally, but
+there is no v2 filesystem writer, segment rotation, synchronized recovery, signed
+incremental checkpoint, cross-segment verifier, SQLite index, C vector checker, or
+kernel producer. CRC32C detects framing damage; it is not authentication.

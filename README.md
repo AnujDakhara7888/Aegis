@@ -27,6 +27,11 @@ Version one remains frozen and readable. Kernel work is blocked until the actual
 SBUnix repository, revision, build configuration, and tests are available; a
 host-generated event is never described as kernel enforcement.
 
+The local Phase 1A foundation now includes event v2 validation, canonical encoding,
+strict binary decoding, permanent Go/Python vectors, and an in-memory segment-frame
+codec with CRC32C and chain checks. No v2 filesystem writer or kernel bridge is
+claimed yet.
+
 ## Architecture
 
 Data flow: untrusted agent → trusted recorder/proxy → event log and payload
