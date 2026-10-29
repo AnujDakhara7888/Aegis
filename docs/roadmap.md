@@ -17,8 +17,14 @@
 Do not start the HTTP service, replay, proxy, policy, UI, or transparency milestones
 around an unverified kernel assumption. Phase 1B is the first project-level
 go/no-go gate after the minimal v2 recorder path exists.
-No kernel work without actual source. No publishing/pushing until separately
-requested. Initial components use standard libraries and local simulated services.
+No kernel work without actual source. The progressive-build automation authorizes
+normal pushes to `origin/main` only at completed date-specific milestone gates:
+Phase 1A on 2026-11-08, Phase 1B on 2026-11-23, Phase 2 on 2026-12-14, Phase 3
+on 2027-01-04, Phase 4 on 2027-01-18, Phase 5 on 2027-02-01, Phase 6 on
+2027-02-15, and Phase 7 on 2027-02-28. Earlier phases must be complete and pushed
+before later work begins. Intermediate passing sections may be committed locally
+on their real work date. No tags, releases or deployments are authorized. Initial
+components use standard libraries and local simulated services.
 
 Future replay defaults: pure operations may reexecute; reads and model calls use
 recorded results; reversible writes simulate; irreversible writes never repeat

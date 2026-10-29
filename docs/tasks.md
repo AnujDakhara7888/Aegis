@@ -51,7 +51,7 @@
 - [ ] Authenticate non-health routes; enforce body/header/time limits.
 - [ ] End-to-end deterministic invoice trace with causal edges, mock labels.
 
-### Phase 0B cross-layer design correction — active
+### Phase 0B design correction / Phase 1A recorder — active
 
 - [x] Re-inspect the complete runtime repository and verify the SBUnix source is absent.
 - [x] Preserve event/storage/manifest v1 rather than silently rewriting frozen bytes.
@@ -71,8 +71,17 @@
   checkpoint details, and independent format verification.
 - [x] Implement and test the proposed segment header, bounded record, CRC32C,
   strict event decode, event hash, run/sequence/source/chain, and truncation checks.
-- [ ] Add permanent segment fixtures, file rotation, synchronized append/recovery,
-  signed checkpoints, and complete cross-segment verification.
+- [x] Add three permanent segment fixtures independently constructed in Python;
+  require Go encode/decode and Python byte/hash/CRC checks without regeneration.
+- [x] Verify ordered complete-run images across segments: expected run binding,
+  header number/sequence/hash, global IDs, backward parents, interleaved source
+  continuity, empty-segment rules and truncated/corrupt classification.
+- [x] Test every byte truncation boundary, individually valid disconnected
+  segments, cross-segment semantic failures, and side-effect-free verification.
+- [ ] Add durable numbered file rotation and safe v2 content-addressed blobs.
+- [ ] Add synchronized v2 append/recovery and partial-write/sync/response-loss tests.
+- [ ] Add synchronized signed checkpoints and rebuildable v2 index.
+- [ ] Run the complete Phase 1A milestone gate and push only on 2026-11-08 if complete.
 - [ ] Decide the disposable SQLite driver and dependency policy.
 - [ ] Reorder or disable obsolete scheduled work that bypasses the kernel gate.
 
@@ -83,3 +92,13 @@
 - [ ] Emit a structured denial through a bounded kernel ring and verified channel.
 - [ ] Ingest, canonicalize, segment, verify, and display the denial in Go.
 - [ ] Automate the complete QEMU path and framing/correlation failure cases.
+
+## Automation checkpoint evidence — 2026-10-29
+
+Phase 1A is active; Phase 1B and later phases have not begun. The starting tree was
+clean on `main` at `778d27a`, three commits ahead of cached `origin/main`. No push
+is authorized before the November 8 completion gate. The existing docs, event and
+segment commits are retained. No SBUnix source or target toolchain is present.
+Focused Go segment and independent Python segment-vector tests passed before the
+full checkpoint checks; exact final results are recorded in
+[project state](project-state.md). Remaining Phase 1A work above is not complete.

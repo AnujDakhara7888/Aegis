@@ -120,3 +120,34 @@ checkpoint. The implementation may claim only the strongest completed stage.
 
 SQLite, if approved, is a disposable query index and never authoritative. It must
 be rebuildable from segments, blobs, checkpoints, and manifests.
+
+## Read-only v2 run verification (2026-10-29)
+
+The frame codec and `segment.VerifyRun` operate on supplied byte images. They do
+not enumerate files, trust an index, write, synchronize, repair, or verify blobs
+or signatures. The caller supplies the expected run ID and all images in numbered
+order; the verifier never sorts away ordering errors. A run starts with segment 1,
+recorder sequence 1, and a zero predecessor. An empty run is one header-only
+segment. An empty final segment is permitted after rotation; empty nonterminal
+segments are rejected.
+
+Every next header must name the same run and the next segment number, next
+recorder sequence, and preceding terminal event hash. Event IDs are unique across
+the entire run, and each parent must already exist earlier in that run. The
+(source enum, source-instance ID) pair identifies source sequence state. Each
+source begins at 1 in a complete run and continues contiguously despite segment
+boundaries or intervening sources. Standalone `segment.Verify` permits arbitrary
+positive first counters for continuation segments; it cannot validate missing
+prior context.
+
+All segments retain the 16 MiB and 10,000-record bounds. An incomplete nonterminal
+segment is corruption; an incomplete final segment returns `ErrTruncated`. A
+complete invalid record always returns `ErrCorrupt`. No partial verified result
+is returned on error, and neither function performs recovery. A valid terminal
+suffix can still be deleted without detection until the caller supplies a trusted
+count/hash anchor. Blob checks, checkpoint validation, filesystem discovery and
+synchronized recovery remain separate unfinished requirements.
+
+[Permanent segment fixtures](../testdata/segment-v2/README.md) independently freeze
+header/record bytes and exercise both complete runs and standalone continuation
+frames. They do not establish filesystem durability or authenticity.

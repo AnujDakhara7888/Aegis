@@ -24,3 +24,14 @@ blobs.
 
 The recorder must distinguish accepted, buffered, OS-written, synchronized, and
 checkpoint-covered states. Existing JSONL runs are not rewritten in place.
+
+## Local implementation evidence, 2026-10-29
+
+The frame codec now has three permanent independently constructed Python/Go
+fixtures, including a linked run and a standalone counter-boundary segment.
+`VerifyRun` enforces complete-run header continuity, global event-ID uniqueness,
+backward parents, and source sequences across segments without modifying images.
+Only a final header-only segment is allowed; incomplete nonterminal images fail
+as corruption. See [storage format](../storage-format.md) for exact semantics.
+This ADR remains proposed: durable rotation, blobs, synchronized recovery,
+rebuildable v2 index, signed checkpoints and C/toolchain acceptance are unfinished.

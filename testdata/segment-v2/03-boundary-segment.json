@@ -1,0 +1,54 @@
+{
+  "scope": "segment",
+  "segments": [
+    {
+      "header": {
+        "run_id": "R",
+        "segment_number": 4294967295,
+        "first_recorder_sequence": 18446744073709551615,
+        "previous_event_hash": "ff00000000000000000000000000000000000000000000000000000000000000",
+        "created_at_unix_nano": -9223372036854775808
+      },
+      "header_hex": "41454749532d5345474d454e542d563200020000000152ffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000000000800000000000000033609f59",
+      "records": [
+        {
+          "event": {
+            "encoding_version": 2,
+            "schema_version": 2,
+            "run_id": "R",
+            "event_id": "E",
+            "source": "AUDIT_READER",
+            "source_instance_id": "审计-reader-🙂",
+            "source_sequence": 18446744073709551615,
+            "recorder_sequence": 18446744073709551615,
+            "kind": "KERNEL_EVENT_OBSERVED",
+            "phase": "END",
+            "process_id": 18446744073709551615,
+            "agent_id": "代理🙂",
+            "source_monotonic_tick": 18446744073709551615,
+            "observed_at_unix_nano": -9223372036854775808,
+            "request_id": "请求",
+            "input_hash": "0100000000000000000000000000000000000000000000000000000000000000",
+            "output_hash": "0200000000000000000000000000000000000000000000000000000000000000",
+            "payload_hash": "e3b0c44200000000000000000000000000000000000000000000000000000000",
+            "payload_size": 0,
+            "capability_id": "能力-1",
+            "policy_decision": "ALLOW",
+            "side_effect_class": "NONDETERMINISTIC",
+            "replay_behavior": "NEVER",
+            "idempotency_key": "重试",
+            "previous_event_hash": "ff00000000000000000000000000000000000000000000000000000000000000",
+            "attributes": {
+              "z": "",
+              "é": "世界"
+            }
+          },
+          "event_hash": "5aac7818c6b3eca11ebb44c8b77cd92041058538a937ab0f5ba33806ff3b495b",
+          "offset": 79,
+          "length": 363
+        }
+      ],
+      "segment_hex": "41454749532d5345474d454e542d563200020000000152ffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000000000800000000000000033609f590000016341454749532d4556454e542d5632000200020000000152000000014500000700000012e5aea1e8aea12d7265616465722df09f9982ffffffffffffffffffffffffffffffff0019000501ffffffffffffffff010000000ae4bba3e79086f09f998201ffffffffffffffff80000000000000000100000006e8afb7e6b18201010000000000000000000000000000000000000000000000000000000000000001020000000000000000000000000000000000000000000000000000000000000001e3b0c4420000000000000000000000000000000000000000000000000000000000000000000000000100000008e883bde58a9b2d310002000600050100000006e9878de8af95ff0000000000000000000000000000000000000000000000000000000000000000000002000000017a0000000000000002c3a900000006e4b896e7958c5aac7818c6b3eca11ebb44c8b77cd92041058538a937ab0f5ba33806ff3b495b30f9907e"
+    }
+  ]
+}

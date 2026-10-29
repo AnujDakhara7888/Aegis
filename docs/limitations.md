@@ -46,5 +46,11 @@ be described as satisfying the v2 segment contract.
 
 The event v2 encoder/decoder and segment frame codec are implemented locally, but
 there is no v2 filesystem writer, segment rotation, synchronized recovery, signed
-incremental checkpoint, cross-segment verifier, SQLite index, C vector checker, or
+incremental checkpoint, v2 rebuildable index, SQLite index, C vector checker, or
 kernel producer. CRC32C detects framing damage; it is not authentication.
+
+The read-only v2 cross-segment verifier checks supplied ordered images, global
+IDs, backward parents and source continuity. It does not discover files, validate
+blobs, authenticate a terminal anchor, or prove storage durability. Independently
+constructed Go/Python segment fixtures are permanent; C/toolchain acceptance is
+still unavailable. A valid suffix of an open run remains removable undetectably.

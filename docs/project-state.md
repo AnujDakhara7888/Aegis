@@ -1,159 +1,159 @@
 # Project state
 
-Updated: 2026-10-28 (America/New_York).
+Updated: 2026-10-29 (America/New_York).
 
-Current milestone: runtime v1 signed sealing is complete and committed as
-`035b23b`. Phase 0B cross-layer design correction is active locally and has not
-been pushed. The next implementation gate is a versioned segmented recorder path,
-followed by one genuine SBUnix kernel denial; SBUnix work remains blocked on source.
+Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
+Runtime v1 signed sealing is complete at `035b23b`. The design correction,
+event-v2 foundation and segment codec are retained as local commits `ad83cad`,
+`1e60b85` and `778d27a`. This run adds one passing local section: permanent
+independent segment fixtures and read-only cross-segment verification.
 
-## What exists now
+The automation permits a normal `origin/main` push only on 2026-11-08 if the
+entire Phase 1A gate passes. No push was attempted on October 29. Git started with
+a clean `main`, three commits ahead of cached `origin/main`; remote state was not
+refreshed during this local section. Later phases require earlier phases to be
+complete and pushed. No later phase has begun. SBUnix source/revision and its
+build/test support are still absent.
 
-- A documented runtime v1 contract, expanded threat model, revised phase gates,
-  five accepted v1 ADRs, and seven proposed cross-layer ADRs.
-- Strict version-one event types, canonical bytes, permanent Go/Python vectors,
-  domain-separated SHA-256 links, and an append-only file-backed recorder store.
-- Content-addressed payloads, full open-run verification, conservative crash-tail
-  recovery, idempotent event retries, and a disposable derived index.
-- A frozen version-one manifest format with three permanent boundary fixtures.
-  Canonical signed bytes cover run ID, event schema, event count, first and terminal
-  event hashes, referenced-payload-set digest, completion status, recorder-assigned
-  seal time, expected-key fingerprint, and signature algorithm.
-- Standard-library Ed25519 signing and verification. Manifest JSON presentation is
-  excluded from the signature, so harmless field order or whitespace changes do
-  not change the authenticated statement.
-- Explicit recorder key generation from cryptographic randomness. The raw key pair
-  is synchronized in a temporary private directory and atomically published to
-  `keys/`; existing or partial key state is never silently replaced.
-- Atomic sealing under the same per-run lock as append. Equal completion-status
-  retries verify and return the existing seal; a different status conflicts.
-- Sealed-run verification against a caller-supplied expected public key. It checks
-  the signature, full event chain, all payloads, event count, first/terminal anchors,
-  and referenced-payload set.
-- Append and open-run recovery refuse any run containing a manifest. A sealed
-  derived index can be rebuilt only after expected-key verification.
-- Proposed v2 contracts preserve v1 while adding source sequence,
-  process/agent identity, request correlation, predecessor-in-canonical hashing,
-  binary segments, record checksums, signed checkpoints, capability/proxy boundaries,
-  side-effect-safe replay, and a source-gated kernel-host transport decision.
-- The first Phase 1A slice now implements the isolated event v2 structure,
-  validation, canonical encoder, domain-separated hash, field-sensitivity tests,
-  and three permanent Go/Python vectors. It is not yet accepted for SBUnix because
-  the required independent C checker and target toolchain are unavailable.
-- The second Phase 1A slice implements strict canonical decoding plus the proposed
-  segment v2 header and record codec. It checks CRC32C, event hashes, run identity,
-  recorder/source sequences, duplicate event IDs, predecessor links, size limits,
-  and truncated versus corrupt data. This is an in-memory format layer, not yet a
-  durable rotating segment store.
+## Implemented runtime v1
 
-## Important invariants established
+- Strict version-one events, canonical bytes, permanent Go/Python vectors and
+  domain-separated SHA-256 links.
+- An append-only file-backed recorder with synchronized content-addressed blobs,
+  full open-run verification, conservative crash-tail recovery, idempotent event
+  retries and a disposable rebuildable index.
+- Frozen version-one manifest bytes and three permanent boundary fixtures.
+  Canonical signed fields cover run/schema, count, first and terminal hashes,
+  referenced-payload-set digest, completion status, recorder seal time, expected-key
+  fingerprint and signature algorithm. JSON presentation is outside the signature.
+- Explicit standard-library Ed25519 key generation, synchronized atomic key-pair
+  publication, restrictive private-key modes and rejection of partial key state.
+- Atomic sealing under the append lock; equal retries return a verified existing
+  seal, conflicting status fails, and any manifest blocks append/open-run recovery.
+- Expected-key sealed verification of signature, complete chain, payloads, signed
+  anchors and payload set; authenticated sealed-index rebuilds.
 
-1. An event acknowledgement follows synchronized log storage; a seal acknowledgement
-   follows durable atomic manifest publication and run-directory synchronization.
-2. A failed append or seal may have committed. An identical retry discovers and
-   returns the durable result instead of creating a duplicate or new signature.
-3. The event log and referenced blobs are authoritative while a run is open. The
-   signed manifest joins them as authoritative state after sealing; the index remains
-   disposable.
-4. A signature is checked against an expected public key supplied outside the run
-   directory. An attacker cannot establish trust by replacing history and choosing
-   a new key beside it.
-5. The signed count and terminal hash detect deletion of a valid final event suffix,
-   which an open hash chain alone cannot detect.
-6. Any existing invalid manifest fails closed. It is never overwritten or treated
-   as permission to append or recover.
-7. Empty runs have zero first and terminal hashes. Repeated payload references are
-   deduplicated in a sorted, domain-separated payload-set digest.
-8. The implementation serializes one process's writers. It does not claim
-   cross-process exclusion or distributed exactly-once behavior.
+V1 code and all existing permanent event/manifest fixtures remain unchanged.
 
-## Checks executed after the final changes
+## Implemented v2 foundation
 
-Environment: Go 1.26.2 darwin/arm64, Python 3.14.5. The sandbox cannot use the
-default Go build cache, so Go commands used
-`GOCACHE=/tmp/aegis-go-build-cache`.
+- Separate event structure, bounded validation, canonical encoding and decoding,
+  domain-separated hash, field-sensitivity tests and three permanent Go/Python
+  vectors. This does not constitute SBUnix ABI/toolchain acceptance.
+- Segment header and record codec with run binding, CRC32C, canonical decode,
+  event hashes, recorder/source ordering, duplicate IDs, predecessor links,
+  byte/record limits and truncated-versus-corrupt classification.
+- Three new permanent independent segment fixtures: an empty run, linked segments
+  with interleaved sources and backward parents, and a standalone segment at
+  counter/time/ID boundaries. They were constructed in Python without invoking Go.
+  Both languages reproduce exact header/segment bytes, hashes, offsets and lengths;
+  tests never regenerate expected values. Python also checks a CRC32C known answer.
+- `segment.VerifyRun` checks supplied ordered images against an expected run ID,
+  starting at segment/recorder sequence 1 and zero predecessor. It maintains global
+  event-ID uniqueness, backward parent existence and source continuity across
+  segments. Each (source enum, source-instance ID) begins at 1 for a complete run.
+- Empty runs have one header-only segment. Only a final segment may be empty.
+  Incomplete nonterminal segments are corruption; incomplete final segments return
+  `ErrTruncated`; complete invalid records return `ErrCorrupt`. Errors return no
+  partial result. Verification never changes or repairs input images.
 
-| Command | Result |
+This remains a read-only format layer. It does not discover filesystem segments,
+verify blobs or signatures, or establish durability. A valid open-run prefix passes
+without an external terminal anchor; suffix deletion remains undetectable.
+
+## Checkpoint checks executed on 2026-10-29
+
+Environment: Go 1.26.2 darwin/arm64, Python 3.14.5. Go commands use
+`GOCACHE=/tmp/aegis-go-build-cache` because the default cache is outside the sandbox.
+
+| Command/check | Result |
 |---|---|
-| `gofmt -w internal/manifest internal/store internal/verify` | Completed |
-| `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed |
-| `go test ./...` through `make check` | All eight implemented packages passed |
-| `go test -race ./...` through `make check` | All eight implemented packages passed |
-| `go vet ./...` through `make check` | Passed with no diagnostics |
-| `python3 -m unittest discover -s scripts -p 'test_*.py' -v` | 4 tests passed; 4 v1 event, 3 v2 event, and 3 manifest fixtures checked |
-| `go test -coverpkg=./internal/manifest,./internal/store,./internal/verify ...` | Passed; combined statement coverage 79.7% |
-| `go test -coverprofile=... ./internal/eventv2 ./internal/segment` | Passed; combined v2 foundation statement coverage 82.9% |
-| `git diff --check` | Passed |
+| `gofmt -w internal/segment` | Completed; `make check` formatting check passed |
+| `go test ./internal/segment` | Passed focused segment tests |
+| `python3 -m unittest discover -s scripts -p 'test_segment_vectors.py' -v` | 2 tests passed |
+| `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed formatting, all Go tests, race detection, vet and all Python checks |
+| `go test ./...` and `go test -race ./...` through `make check` | All 8 packages passed; unchanged package results reused Go's cache |
+| `go vet ./...` through `make check` | Passed without diagnostics |
+| Python unittest discovery through `make check` | 6 tests passed; 4 v1 event, 3 v2 event, 3 manifest and 3 segment fixtures checked |
+| `go test -coverprofile=/tmp/aegis-phase1a-segment-coverage.out ./internal/segment` | Passed; changed package statement coverage 92.1% |
+| `go tool cover -func=/tmp/aegis-phase1a-segment-coverage.out` | New `VerifyRun` function statement coverage 100.0% |
+| Local Markdown link-target existence check | Passed; 12 targets checked before this ledger edit, rechecked before commit |
+| Worktree known-secret-pattern scan | No findings in 93 tracked/nonignored files before this ledger edit |
+| `git diff --check` | Passed before final staging; rechecked before commit |
 
-Tests directly cover:
+New tests cover every byte truncation boundary of a two-record segment, source
+interleaving and source-identity separation, cross-segment duplicate IDs, missing
+and forward parents, source gaps/rollbacks, malformed ordering/run binding,
+individually valid disconnected segments, missing/reordered/duplicated segments,
+empty nonterminal segments, final corruption/truncation and unchanged input bytes.
+They explicitly demonstrate the valid-prefix limitation.
 
-- strict manifest JSON, canonical-field sensitivity, stable enums, signatures,
-  wrong keys, key fingerprints, blob-set ordering/deduplication, and boundary vectors;
-- durable key generation, file modes, repeat generation, partial key state, broad
-  private-key permissions, and public/private mismatch handling;
-- empty and populated seals, equal retries, conflicting status, atomic publication,
-  ambiguous publication outcome, and a response lost after durable sealing;
-- event alteration, terminal-suffix deletion, payload alteration, manifest-field
-  alteration, signature alteration, wrong expected key, and harmless JSON reformat;
-- append/recovery rejection after sealing, invalid-manifest preservation, missing
-  manifests, unsafe run IDs, and authenticated sealed-index rebuilds;
-- all earlier event, append, verification, recovery, concurrency, and index tests.
+These are section checks, not a completed milestone gate. No applicable QEMU or
+end-to-end kernel path exists to execute. The final milestone also requires the
+remaining durable storage/checkpoint implementation and its fault/integration
+checks, history secret scan, clean worktree, and fresh remote-divergence check.
 
-## Honest limitations
+## Important invariants
+
+1. A v1 event acknowledgement follows synchronized log/blob storage; seal
+   acknowledgement follows durable atomic manifest publication and directory sync.
+2. A failed append or seal may have committed; identical retries resolve the
+   durable result instead of duplicating it. Index failure cannot erase authority.
+3. Complete events and referenced blobs are authoritative while open. The expected-key
+   signed manifest adds the sealed count/terminal anchor; indexes remain disposable.
+4. Trust comes from the expected public key supplied outside a run, never a key
+   chosen beside history by an attacker. Invalid existing manifests fail closed.
+5. A signature does not prove event truth, recorder honesty, capture completeness,
+   trustworthy timestamps or effects outside the instrumented boundary.
+6. One process owns a data root; only in-process writer serialization is implemented.
+7. Complete invalid records are corruption. Future v2 recovery may discard only an
+   incomplete final record in the final open segment, subject to checkpoint bounds.
+8. V1 and v2 bytes remain separate versions. No permanent fixture is rewritten.
+
+## Remaining Phase 1A work and blockers
+
+- Durable numbered append-only v2 segments and rotation at the 16 MiB/10,000-record
+  limits, with conservative filesystem discovery and run-format separation.
+- Safe v2 content-addressed blobs and full referenced-blob verification.
+- Synchronized append and truncated-tail recovery, with partial-write, sync-failure
+  and lost-response tests; no repair of complete corrupt records.
+- A rebuildable v2 index and synchronized signed incremental checkpoints, including
+  expected-key verification and deletion/rollback cases.
+- Exact remaining checkpoint/rotation contracts and acceptance evidence. ADR 0007
+  remains proposed. Preserve v1 support throughout.
+- Independent C acceptance requires the actual supplied SBUnix source/revision and
+  target toolchain. Existing canonical documentation gates merging a v2 segment
+  writer on independent Go/C/Python fixture review. Do not bypass that prerequisite.
+
+The next section should resolve remaining format/checkpoint contracts and prepare
+source-independent acceptance checks within that gate. If source is supplied,
+inspect its revision, ABI and build/test support before any kernel work. Phase 1B
+must not be simulated or begun before Phase 1A completes and pushes.
+
+## Honest limitations and deferred work
 
 There is no HTTP service, CLI, Python SDK, deterministic invoice demonstration,
-replay engine, policy enforcement, kernel integration, or UI. The recorder core
-and sealing functions are Go library APIs and have not been benchmarked.
+replay engine, policy enforcement, kernel integration or UI. Source labels do not
+authenticate producers. Kernel process/capability/budget/transport/QEMU behavior
+is unverified because source/support is absent.
 
-Sealing proves that the verified files match a statement signed by the holder of
-the expected recorder key. It cannot prove that the recorder was honest, captured
-every action, used a truthful timestamp, or observed effects outside its boundary.
-Key theft permits alternate signed histories. Deleting an entire run or its
-manifest requires a separately trusted inventory or external anchor to detect.
+The v1 store rescans full logs and referenced blobs before append; neither runtime
+has measured performance claims. Payloads and local raw private keys are not
+encrypted. Cross-process exclusion, key rotation/revocation, hardware-backed keys,
+orphan collection, trusted external inventory/anchoring and physical power-loss
+validation across filesystems remain unavailable. Whole-run or manifest deletion
+requires an external inventory to detect. Key theft permits alternate signatures.
 
-The store rescans the full log and every referenced blob before each append. There
-is no cross-process writer lock, key rotation/revocation, encrypted or hardware-backed
-private key, orphan-blob collection, external anchoring, or physical power-loss
-validation across filesystems. Raw payloads and raw private-key files are not
-encrypted. Public-key distribution remains a deployment responsibility.
-
-Open decisions: final GitHub namespace and license review before publication;
-public-key distribution, rotation and revocation; external run inventory/anchoring;
-actual SBUnix repository/revision and audit bridge; exact v2 bytes and segment
-limits; disposable SQLite driver; filesystem durability characterization.
+SQLite/dependency policy and license review remain open. UI, WASM and
+OpenTelemetry stay deferred. No release, tag or deployment is authorized.
 
 ## Reproduction
-
-From the repository root:
 
 ```sh
 export GOCACHE=/tmp/aegis-go-build-cache
 make check
+go test -coverprofile=/tmp/aegis-phase1a-segment-coverage.out ./internal/segment
 ```
 
-This command does not start a service, create production credentials, contact a
-model, or perform a financial operation. Tests create only temporary test keys.
-
-## Current local checkpoint
-
-The approved Phase 0B documentation correction should be committed locally as:
-
-```text
-docs: define Aegis cross-layer v2 architecture gates
-```
-
-It preserves implemented v1 contracts, adds proposed ADRs 0006–0012, and records
-the SBUnix blocker. It contains no kernel or v2 implementation claim. Do not push
-this checkpoint as a finished kernel milestone.
-
-## Exact next-session prompt
-
-Continue Aegis Phase 0B/1A. Preserve all v1 bytes and vectors. If the SBUnix source
-has been supplied, inspect it completely and replace proposed transport/capability
-assumptions with cited source facts before kernel code. Otherwise freeze exact event
-v2 bytes and segment v2 header/record/checksum/rotation/checkpoint contracts, add
-independent fixtures, and implement only the minimal recorder path required for the
-future denial event. Do not start HTTP, replay, proxy, policy, UI, transparency,
-kernel mocks, publication, or pushing around the missing source. Run all existing
-checks plus new vector, corruption, truncation, and recovery tests, then update this
-ledger with exact evidence.
+Checks create temporary test keys only; they do not start a service or contact a
+model. The checkpoint commit uses the normal current Git author/committer dates.

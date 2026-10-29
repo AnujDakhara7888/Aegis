@@ -67,3 +67,9 @@ is not evidence of kernel enforcement.
 Event and storage v1 remain frozen and readable. The proposed cross-layer format is
 version two, described by ADRs 0006 and 0007, so existing runs and vectors are not
 silently reinterpreted.
+
+The local v2 frame layer now also verifies ordered complete-run images across
+segment boundaries, preserving global event-ID, source-sequence and backward
+parent state. This read-only API does not yet implement the durable recorder path,
+blob verification, checkpoint authentication or recovery. Permanent independent
+Go/Python segment fixtures cover exact framing; v1 behavior remains unchanged.
