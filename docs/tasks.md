@@ -88,7 +88,7 @@
 - [ ] Add durable numbered file rotation and safe v2 content-addressed blobs.
 - [ ] Add synchronized v2 append/recovery and partial-write/sync/response-loss tests.
 - [ ] Add synchronized signed checkpoints and rebuildable v2 index.
-- [ ] Run the complete Phase 1A milestone gate and push only on 2026-11-08 if complete.
+- [ ] Run the complete Phase 1A milestone gate and push only on 2026-11-05 if complete.
 - [ ] Decide the disposable SQLite driver and dependency policy.
 - [ ] Reorder or disable obsolete scheduled work that bypasses the kernel gate.
 
@@ -100,7 +100,7 @@
 - [ ] Ingest, canonicalize, segment, verify, and display the denial in Go.
 - [ ] Automate the complete QEMU path and framing/correlation failure cases.
 
-## Automation checkpoint evidence — 2026-10-29
+## Automation checkpoint evidence — 2026-10-29 (original schedule)
 
 Phase 1A is active; Phase 1B and later phases have not begun. The starting tree was
 clean on `main` at `778d27a`, three commits ahead of cached `origin/main`. No push
@@ -110,7 +110,7 @@ Focused Go segment and independent Python segment-vector tests passed before the
 full checkpoint checks; exact final results are recorded in
 [project state](project-state.md). Remaining Phase 1A work above is not complete.
 
-## Automation checkpoint evidence — 2026-10-30
+## Automation checkpoint evidence — 2026-10-30 (before schedule revision)
 
 Phase 1A remains active and incomplete. Started with a clean `main` at `3f0f52f`,
 four commits ahead of cached `origin/main`. Added one read-only filesystem and
@@ -118,3 +118,20 @@ referenced-blob verification section; no writer or kernel work. The existing
 Go/C/Python acceptance prerequisite remains in force because SBUnix source and
 tooling are absent. Checks and coverage are recorded in [project state](project-state.md).
 No push is authorized on October 30; the next possible gate is November 8.
+
+## Schedule revision — 2026-10-30
+
+- [x] Update the existing Aegis automation in place to target December 31, 2026,
+  with every phase window and push gate in 2026; preserve daily 09:00
+  America/New_York runs and stop recurrence after December 31.
+- [x] Reconcile active dates in the roadmap, project state and this checklist;
+  label original checkpoint dates as historical rather than rewriting evidence.
+- [x] Verify persisted prompt/schedule and unchanged model, reasoning effort,
+  project, execution environment and active status; only one automation exists.
+- [x] Preserve complete-and-pushed prerequisites and all acceptance checks. A
+  missed gate requires reporting/replanning; no alternate-date push or skipped phase.
+- [ ] Supply actual SBUnix source/revision and tooling to unblock independent
+  acceptance and the genuine kernel slice. The shorter schedule does not waive this.
+
+The current phase table is in [roadmap](roadmap.md). November 5 supersedes the
+original November 8 Phase 1A gate quoted in the historical evidence above.

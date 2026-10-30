@@ -10,12 +10,37 @@ cross-segment verification were checkpointed at `3f0f52f` on October 29. This ru
 adds one passing local section: read-only filesystem discovery and referenced-blob
 verification for v2 open runs.
 
-The automation permits a normal `origin/main` push only on 2026-11-08 if the
-entire Phase 1A gate passes. No push was attempted on October 30. Git started with
+The automation now permits a normal `origin/main` push only on 2026-11-05 if the
+entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
+target completion by December 31, 2026; see the current schedule in
+[roadmap](roadmap.md). The original November 8 gate in historical notes is
+superseded. No push was attempted on October 30. The implementation run started with
 a clean `main` at `3f0f52f`, four commits ahead of cached `origin/main`; remote state was not
 refreshed during this local section. Later phases require earlier phases to be
 complete and pushed. No later phase has begun. SBUnix source/revision and its
 build/test support are still absent.
+
+## Schedule revision — 2026-10-30
+
+After implementation checkpoint `31c69d0`, the owner requested completion by
+December. The updated target is December 31, 2026. All eight phase windows and
+push dates have been moved into 2026, retaining the daily 09:00 America/New_York
+run time and ending recurrence after December 31. The existing automation was
+updated in place; model, reasoning effort, project, execution environment and
+active status were preserved and read back for verification.
+
+No phase is newly complete and no push was made. Earlier phases must still be
+complete and pushed before later work begins; all source/toolchain requirements,
+frozen formats, validation gates and scope remain in force. Missing SBUnix source
+and tooling remain a blocker. If any gate is missed, keep commits local and work
+only within the earliest incomplete phase; report the blocker and need to replan
+instead of pushing on another date or skipping ahead. Historical execution
+evidence below retains the dates and authorization in effect when recorded.
+
+This schedule-only revision was checked for contiguous date windows ending
+December 31, automation/roadmap agreement, local documentation links and whitespace.
+Runtime code and fixtures were unchanged; the passing implementation checks below
+were not rerun for this documentation-only change.
 
 ## Implemented runtime v1
 

@@ -19,12 +19,32 @@ around an unverified kernel assumption. Phase 1B is the first project-level
 go/no-go gate after the minimal v2 recorder path exists.
 No kernel work without actual source. The progressive-build automation authorizes
 normal pushes to `origin/main` only at completed date-specific milestone gates:
-Phase 1A on 2026-11-08, Phase 1B on 2026-11-23, Phase 2 on 2026-12-14, Phase 3
-on 2027-01-04, Phase 4 on 2027-01-18, Phase 5 on 2027-02-01, Phase 6 on
-2027-02-15, and Phase 7 on 2027-02-28. Earlier phases must be complete and pushed
-before later work begins. Intermediate passing sections may be committed locally
-on their real work date. No tags, releases or deployments are authorized. Initial
-components use standard libraries and local simulated services.
+the schedule below, revised by the owner on 2026-10-30 to target completion by
+December 31, 2026. It supersedes the original November 8 through February 28 dates
+in historical checkpoint notes. Daily automation runs remain at 09:00
+America/New_York and end after December 31.
+
+| Phase | Work window (2026) | Push gate, only if complete |
+|---|---|---|
+| 1A Segmented recorder v2 | October 29–November 5 | November 5 |
+| 1B Genuine SBUnix kernel slice | November 6–13 | November 13 |
+| 2 Replay and recovery | November 14–24 | November 24 |
+| 3 Capabilities and trusted proxy | November 25–December 4 | December 4 |
+| 4 Resource budgets | December 5–11 | December 11 |
+| 5 Candidate-policy evaluation | December 12–18 | December 18 |
+| 6 Optional transparency extension | December 19–23 | December 23 |
+| 7 Hardening and publication preparation | December 24–31 | December 31 |
+
+Earlier phases must be complete and pushed before later work begins. These are
+targets, not acceptance evidence or permission to bypass source/toolchain gates,
+tests or scope. A missed gate permits only safe work in the earliest incomplete
+phase with local commits; report the blocker and request revised gate dates. Do
+not push on an alternate date or skip ahead to catch up. After December 31, make
+no further project changes or pushes under this schedule; report unfinished work
+for replanning. Intermediate passing sections may be committed locally on their
+real work date. No tags, releases or deployments are authorized. Initial components
+use standard libraries and local simulated services; the kernel slice requires
+genuine supplied SBUnix source and support.
 
 Future replay defaults: pure operations may reexecute; reads and model calls use
 recorded results; reversible writes simulate; irreversible writes never repeat
