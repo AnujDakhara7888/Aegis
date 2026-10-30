@@ -1,16 +1,18 @@
 # Project state
 
-Updated: 2026-10-29 (America/New_York).
+Updated: 2026-10-30 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
 event-v2 foundation and segment codec are retained as local commits `ad83cad`,
-`1e60b85` and `778d27a`. This run adds one passing local section: permanent
-independent segment fixtures and read-only cross-segment verification.
+`1e60b85` and `778d27a`. Permanent independent segment fixtures and read-only
+cross-segment verification were checkpointed at `3f0f52f` on October 29. This run
+adds one passing local section: read-only filesystem discovery and referenced-blob
+verification for v2 open runs.
 
 The automation permits a normal `origin/main` push only on 2026-11-08 if the
-entire Phase 1A gate passes. No push was attempted on October 29. Git started with
-a clean `main`, three commits ahead of cached `origin/main`; remote state was not
+entire Phase 1A gate passes. No push was attempted on October 30. Git started with
+a clean `main` at `3f0f52f`, four commits ahead of cached `origin/main`; remote state was not
 refreshed during this local section. Later phases require earlier phases to be
 complete and pushed. No later phase has begun. SBUnix source/revision and its
 build/test support are still absent.
@@ -57,9 +59,55 @@ V1 code and all existing permanent event/manifest fixtures remain unchanged.
   `ErrTruncated`; complete invalid records return `ErrCorrupt`. Errors return no
   partial result. Verification never changes or repairs input images.
 
-This remains a read-only format layer. It does not discover filesystem segments,
-verify blobs or signatures, or establish durability. A valid open-run prefix passes
-without an external terminal anchor; suffix deletion remains undetectable.
+The frame layer remains read-only and independent of filesystem storage. The new
+`verifyv2.Verify` reader discovers canonical positive numbered segment files in a
+configured run directory, applies complete-run verification and checks referenced
+blob sizes and SHA-256. Shared blobs are checked once; conflicting sizes fail.
+Present empty payloads require a zero-byte blob. The disposable index and orphan
+blobs are ignored. Filesystem access uses `os.Root`; static symlinks and nonregular
+authoritative objects are rejected. Reads have per-segment/per-blob bounds, but the
+whole run remains in memory.
+
+Mixed v1 layouts, alternate filenames, gaps, header disagreement and unknown
+top-level entries fail closed. Any manifest/checkpoints entry is unsupported until
+expected-key v2 verification exists. The reader returns no partial report on error
+and never repairs incomplete or corrupt input. It requires a quiescent tree under
+exclusive writer ownership and supplies no snapshot or concurrent-host defense.
+Neither layer authenticates signatures or establishes durability. A valid open-run
+prefix passes without an external terminal anchor; suffix deletion is undetectable.
+
+## Checkpoint checks executed on 2026-10-30
+
+Environment remains Go 1.26.2 darwin/arm64 and Python 3.14.5. `CODEX_HOME` is not
+set in the shell; the automation memory was read from its configured absolute path.
+Go checks use `GOCACHE=/tmp/aegis-go-build-cache`.
+
+| Command/check | Result |
+|---|---|
+| `gofmt -w internal/verifyv2` | Completed; full formatting check passed |
+| `go test -timeout=30s -coverprofile=/tmp/aegis-phase1a-verifyv2-coverage.out ./internal/verifyv2` with the cache above | Passed focused filesystem/blob and permanent-fixture tests; statement coverage 89.8% |
+| `go tool cover -func=/tmp/aegis-phase1a-verifyv2-coverage.out` | `Verify` 96.2%; canonical filename parser 100.0% |
+| `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed formatting, all 9 Go packages, race detection, vet and all Python checks; unchanged packages reused cached Go results |
+| Python unittest discovery through `make check` | 6 tests passed; all permanent event-v1/event-v2/manifest/segment vectors unchanged |
+| Local Markdown target existence check | Passed; 13 links checked before this ledger edit and rechecked before commit |
+| Worktree known-secret-pattern scan | No findings in 96 tracked/nonignored files; checks known private-key, GitHub, AWS and OpenAI token patterns only |
+| `git diff --check` | Passed before ledger edit; staged diff rechecked before commit |
+
+Tests cover both permanent complete-run fixtures on disk, shared/empty blobs,
+missing/replaced/short/long blobs, conflicting size references, missing blob trees,
+canonical filename boundaries through u32 maximum, gaps, mixed formats,
+filename/header disagreement, oversized segments, wrong expected run IDs, missing
+runs, static internal/external symlinks at each authoritative path component and
+named pipes on Darwin/Linux. Snapshot comparisons check unchanged names, modes,
+symlink targets and contents on success/failure. Complete corruption and final
+versus nonterminal truncation are classified without repair. Unsupported signed
+state is refused even for malformed files, empty directories and dangling links.
+Valid suffix deletion still passes without an external anchor, as documented.
+
+These are section checks, not the Phase 1A milestone gate. No QEMU or end-to-end
+kernel path is applicable because SBUnix source/support is absent. No writer,
+publication, synchronization, recovery or signed-checkpoint behavior was added.
+History secret scanning and fresh remote-divergence checks remain final-gate work.
 
 ## Checkpoint checks executed on 2026-10-29
 
@@ -113,8 +161,9 @@ checks, history secret scan, clean worktree, and fresh remote-divergence check.
 ## Remaining Phase 1A work and blockers
 
 - Durable numbered append-only v2 segments and rotation at the 16 MiB/10,000-record
-  limits, with conservative filesystem discovery and run-format separation.
-- Safe v2 content-addressed blobs and full referenced-blob verification.
+  limits. Read-only filesystem discovery and run-format separation are implemented.
+- Safe v2 content-addressed blob publication and synchronization. Read-only
+  referenced-blob verification is implemented.
 - Synchronized append and truncated-tail recovery, with partial-write, sync-failure
   and lost-response tests; no repair of complete corrupt records.
 - A rebuildable v2 index and synchronized signed incremental checkpoints, including
@@ -125,8 +174,8 @@ checks, history secret scan, clean worktree, and fresh remote-divergence check.
   target toolchain. Existing canonical documentation gates merging a v2 segment
   writer on independent Go/C/Python fixture review. Do not bypass that prerequisite.
 
-The next section should resolve remaining format/checkpoint contracts and prepare
-source-independent acceptance checks within that gate. If source is supplied,
+The next section should resolve remaining format/checkpoint contracts or prepare
+further source-independent acceptance checks within that gate. If source is supplied,
 inspect its revision, ABI and build/test support before any kernel work. Phase 1B
 must not be simulated or begun before Phase 1A completes and pushes.
 
@@ -153,6 +202,7 @@ OpenTelemetry stay deferred. No release, tag or deployment is authorized.
 export GOCACHE=/tmp/aegis-go-build-cache
 make check
 go test -coverprofile=/tmp/aegis-phase1a-segment-coverage.out ./internal/segment
+go test -timeout=30s -coverprofile=/tmp/aegis-phase1a-verifyv2-coverage.out ./internal/verifyv2
 ```
 
 Checks create temporary test keys only; they do not start a service or contact a

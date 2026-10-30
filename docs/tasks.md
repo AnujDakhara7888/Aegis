@@ -78,6 +78,13 @@
   continuity, empty-segment rules and truncated/corrupt classification.
 - [x] Test every byte truncation boundary, individually valid disconnected
   segments, cross-segment semantic failures, and side-effect-free verification.
+- [x] Add read-only filesystem discovery of canonical numbered segments with
+  filename/header continuity and mixed-layout/unsupported-signed-state rejection.
+- [x] Verify all referenced v2 blobs by exact size and SHA-256, including shared
+  and empty blobs; reject conflicting sizes, symlinks and nonregular files.
+- [x] Test permanent run fixtures on disk, malformed layouts, missing/replaced
+  blobs, static symlink/FIFO substitutions, unchanged filesystem state and the
+  unauthenticated valid-prefix limitation.
 - [ ] Add durable numbered file rotation and safe v2 content-addressed blobs.
 - [ ] Add synchronized v2 append/recovery and partial-write/sync/response-loss tests.
 - [ ] Add synchronized signed checkpoints and rebuildable v2 index.
@@ -102,3 +109,12 @@ segment commits are retained. No SBUnix source or target toolchain is present.
 Focused Go segment and independent Python segment-vector tests passed before the
 full checkpoint checks; exact final results are recorded in
 [project state](project-state.md). Remaining Phase 1A work above is not complete.
+
+## Automation checkpoint evidence — 2026-10-30
+
+Phase 1A remains active and incomplete. Started with a clean `main` at `3f0f52f`,
+four commits ahead of cached `origin/main`. Added one read-only filesystem and
+referenced-blob verification section; no writer or kernel work. The existing
+Go/C/Python acceptance prerequisite remains in force because SBUnix source and
+tooling are absent. Checks and coverage are recorded in [project state](project-state.md).
+No push is authorized on October 30; the next possible gate is November 8.

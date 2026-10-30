@@ -73,3 +73,10 @@ segment boundaries, preserving global event-ID, source-sequence and backward
 parent state. This read-only API does not yet implement the durable recorder path,
 blob verification, checkpoint authentication or recovery. Permanent independent
 Go/Python segment fixtures cover exact framing; v1 behavior remains unchanged.
+
+The separate `verifyv2.Verify` filesystem reader discovers canonical numbered
+segment files and verifies referenced blob sizes and digests under a configured
+run directory. It ignores the disposable index, rejects symlinked authoritative
+paths and mixed layouts, and refuses any signed-state marker until expected-key
+v2 verification exists. It requires a quiescent tree and does not write, repair,
+provide a snapshot, establish durability or authenticate an open terminal state.

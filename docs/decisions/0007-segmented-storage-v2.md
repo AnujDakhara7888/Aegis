@@ -35,3 +35,14 @@ Only a final header-only segment is allowed; incomplete nonterminal images fail
 as corruption. See [storage format](../storage-format.md) for exact semantics.
 This ADR remains proposed: durable rotation, blobs, synchronized recovery,
 rebuildable v2 index, signed checkpoints and C/toolchain acceptance are unfinished.
+
+## Read-only filesystem evidence, 2026-10-30
+
+`verifyv2.Verify` now discovers canonical positive numbered segment files, applies
+the cross-segment verifier, and checks all referenced blob sizes and SHA-256 bytes.
+It confines reads to a configured quiescent directory, rejects symlinked
+authoritative paths, ignores the index and orphan blobs, and returns no partial
+report or filesystem repair. Any signed-state marker is explicitly unsupported
+rather than silently verified as open state. See the storage specification for
+filename, layout and read-bound rules. This does not accept this ADR or bypass the
+Go/C/Python writer gate; no v2 writer or blob publication is implemented.

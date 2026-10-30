@@ -54,3 +54,11 @@ IDs, backward parents and source continuity. It does not discover files, validat
 blobs, authenticate a terminal anchor, or prove storage durability. Independently
 constructed Go/Python segment fixtures are permanent; C/toolchain acceptance is
 still unavailable. A valid suffix of an open run remains removable undetectably.
+
+The separate read-only v2 filesystem verifier now discovers canonical numbered
+segments and checks referenced blob sizes/SHA-256 without trusting an index. It
+rejects symlinked authoritative paths and unsupported signed-state markers. It
+requires a quiescent caller-selected directory, retains the whole run in memory,
+and does not supply a snapshot, concurrent-host defense, durable blob publication,
+writer, recovery or checkpoint authentication. Static filesystem checks do not
+prove power-loss durability or prevent deletion of a valid terminal suffix.

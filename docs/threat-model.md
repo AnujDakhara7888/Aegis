@@ -41,3 +41,11 @@ Record checksums detect torn or accidentally corrupt frames. Hash links detect
 changes relative to an anchored terminal state. Signatures authenticate covered
 state relative to an expected key. None proves event truth, observation completeness,
 or recorder/kernel honesty.
+
+The read-only v2 filesystem verifier rejects static symlink substitutions and
+nonregular authoritative files, bounds segment/blob reads, checks canonical file
+numbering and referenced blob bytes, and refuses unsupported signed state. The
+configured run directory, exclusive writer ownership and quiescent tree are trusted
+preconditions. This is not a snapshot or defense against a concurrently hostile
+host, mount changes, hard-link mutation or valid terminal-suffix deletion. It does
+not make open history authenticated or demonstrate safe blob publication.

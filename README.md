@@ -32,6 +32,11 @@ strict binary decoding, permanent Go/Python vectors, and an in-memory segment-fr
 codec with CRC32C and chain checks. No v2 filesystem writer or kernel bridge is
 claimed yet.
 
+A read-only v2 filesystem verifier also discovers numbered segments and verifies
+referenced blobs without modifying a run or trusting an index. It requires a
+quiescent directory and refuses signed state until v2 checkpoint verification is
+implemented; open history still needs an external terminal anchor.
+
 ## Architecture
 
 Data flow: untrusted agent → trusted recorder/proxy → event log and payload

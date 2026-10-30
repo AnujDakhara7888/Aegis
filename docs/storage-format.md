@@ -151,3 +151,48 @@ synchronized recovery remain separate unfinished requirements.
 [Permanent segment fixtures](../testdata/segment-v2/README.md) independently freeze
 header/record bytes and exercise both complete runs and standalone continuation
 frames. They do not establish filesystem durability or authenticity.
+
+## Read-only v2 filesystem verification (2026-10-30)
+
+`verifyv2.Verify(runDir, expectedRunID)` reads a caller-selected, quiescent run
+directory. It discovers segment images and calls `segment.VerifyRun`, then checks
+every referenced blob. It never creates, writes, synchronizes, truncates or repairs
+a file. The caller must hold exclusive writer ownership for the whole operation;
+there is no atomic filesystem snapshot or cross-process locking.
+
+Segment names are exactly `events-%06d.aegislog` for positive u32 numbers: six
+decimal digits minimum, increasing to ten digits when needed. Alternate padding,
+signs, zero, overflow, suffixes, missing numbers and filename/header disagreement
+fail closed. Discovery sorts by numeric segment number, then requires contiguous
+numbers from one. An empty run still requires its first complete header. Unknown
+top-level entries, including v1 `events.jsonl` and temporary segment files, are
+rejected rather than silently skipped. The only other accepted open-run entries
+are `blobs` and `index.json`; the index is never opened or trusted.
+
+Any `manifest.json` or `checkpoints` entry, including an empty directory, malformed
+file or dangling symlink, returns `ErrUnsupportedState`. This API must not silently
+verify signed state as an unauthenticated open run. Expected-key v2 verification
+and a signed-checkpoint format remain unfinished.
+
+Referenced blobs live at `runDir/blobs/sha256/<lowercase-hex-digest>`. Each must be
+a regular file with the exact recorded byte count and SHA-256. Repeated references
+are verified once, but conflicting sizes for one digest are corruption. A present
+empty payload requires its empty blob; an absent payload requires no blob. Orphan
+blobs are ignored. Blob publication and synchronization are still unimplemented.
+
+The configured `runDir` is trusted. Segment files must not be symlinks. For
+referenced blobs, the `blobs` and `sha256` path components and the blob files must
+not be symlinks; directories and special files cannot substitute for regular files.
+`os.Root` confines reads
+to the selected directory tree. Type and file-identity checks assume the tree is
+quiescent and do not defend against a concurrently hostile host, mount changes or
+hard-linked content being rewritten elsewhere.
+
+Each segment read is bounded by 16 MiB, and each blob read by its validated size
+plus one byte. The reference verifier retains all segment images and decoded
+records in memory; it has no whole-run memory or performance claim. Failures return
+no partial report. Incomplete nonterminal segments are corruption; incomplete
+final data returns `ErrTruncated` unchanged. Successful verification reports the
+event count, terminal hash, segment offsets and distinct referenced-blob count.
+It does not authenticate that terminal state, prove durability, or detect removal
+of a valid terminal suffix or whole run without an external anchor/inventory.
