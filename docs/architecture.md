@@ -80,3 +80,9 @@ run directory. It ignores the disposable index, rejects symlinked authoritative
 paths and mixed layouts, and refuses any signed-state marker until expected-key
 v2 verification exists. It requires a quiescent tree and does not write, repair,
 provide a snapshot, establish durability or authenticate an open terminal state.
+
+`verifyv2.BuildIndex` reuses that complete verification before deriving disposable
+schema-v2 event locations in memory. Locations include segment number and the
+segment-local frame offset/length and event hash. It never reads or writes an
+index file and returns no partial index on error. Cache publication and signed-state
+rebuilding remain unfinished; cached hashes cannot act as trusted terminal anchors.

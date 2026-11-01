@@ -106,6 +106,10 @@ func requireFailureUnchanged(t *testing.T, dir, runID string, want error) {
 	if !errors.Is(err, want) || !reflect.DeepEqual(report, Report{}) {
 		t.Fatalf("expected %v and no partial report; got %+v, %v", want, report, err)
 	}
+	index, err := BuildIndex(dir, runID)
+	if !errors.Is(err, want) || !reflect.DeepEqual(index, Index{}) {
+		t.Fatalf("expected %v and no partial index; got %+v, %v", want, index, err)
+	}
 	if !reflect.DeepEqual(snapshot(t, dir), before) {
 		t.Fatal("failed verification changed filesystem state")
 	}
@@ -228,6 +232,10 @@ func TestDiscoveryFailsClosed(t *testing.T) {
 	requireFailureUnchanged(t, dir, "../run", ErrCorrupt)
 	if _, err := Verify(filepath.Join(dir, "missing"), "run-1"); !errors.Is(err, ErrRunNotFound) {
 		t.Fatalf("missing run not identified: %v", err)
+	}
+	index, err := BuildIndex(filepath.Join(dir, "missing"), "run-1")
+	if !errors.Is(err, ErrRunNotFound) || !reflect.DeepEqual(index, Index{}) {
+		t.Fatalf("missing run returned a partial index or wrong error: %+v, %v", index, err)
 	}
 	populated, _ := linkedRun(t, nil, nil)
 	requireFailureUnchanged(t, populated, "run-2", ErrCorrupt)

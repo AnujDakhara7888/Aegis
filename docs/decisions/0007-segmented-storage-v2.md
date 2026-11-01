@@ -46,3 +46,13 @@ report or filesystem repair. Any signed-state marker is explicitly unsupported
 rather than silently verified as open state. See the storage specification for
 filename, layout and read-bound rules. This does not accept this ADR or bypass the
 Go/C/Python writer gate; no v2 writer or blob publication is implemented.
+
+## Read-only index derivation evidence, 2026-11-01
+
+`verifyv2.BuildIndex` now derives deterministic schema-v2 event locations in memory
+only after complete open-run filesystem and referenced-blob verification. Permanent
+independent fixtures check segment-local offsets, complete frame lengths, event
+IDs, sequences and hashes. An existing cache is neither read nor trusted, and
+failures return no partial index. This is not durable index publication, signed
+checkpoint verification, or acceptance of the proposed writer format. The ADR and
+independent Go/C/Python writer gate remain unchanged.

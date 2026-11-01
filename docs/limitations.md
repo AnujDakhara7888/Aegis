@@ -46,8 +46,8 @@ be described as satisfying the v2 segment contract.
 
 The event v2 encoder/decoder and segment frame codec are implemented locally, but
 there is no v2 filesystem writer, segment rotation, synchronized recovery, signed
-incremental checkpoint, v2 rebuildable index, SQLite index, C vector checker, or
-kernel producer. CRC32C detects framing damage; it is not authentication.
+incremental checkpoint, durably published v2 index, SQLite index, C vector checker,
+or kernel producer. CRC32C detects framing damage; it is not authentication.
 
 The read-only v2 cross-segment verifier checks supplied ordered images, global
 IDs, backward parents and source continuity. It does not discover files, validate
@@ -62,3 +62,10 @@ requires a quiescent caller-selected directory, retains the whole run in memory,
 and does not supply a snapshot, concurrent-host defense, durable blob publication,
 writer, recovery or checkpoint authentication. Static filesystem checks do not
 prove power-loss durability or prevent deletion of a valid terminal suffix.
+
+The v2 index builder derives deterministic event locations in memory after full
+segment/blob verification. It never reads or publishes an index file, authenticates
+signed state or provides a snapshot. A cached terminal hash cannot detect removal
+of a valid suffix: rebuilding reflects the remaining unauthenticated prefix.
+Durable atomic index publication and expected-key signed-state rebuilds are still
+unimplemented. The independent Go/C/Python writer acceptance gate remains in force.

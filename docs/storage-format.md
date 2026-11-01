@@ -196,3 +196,34 @@ final data returns `ErrTruncated` unchanged. Successful verification reports the
 event count, terminal hash, segment offsets and distinct referenced-blob count.
 It does not authenticate that terminal state, prove durability, or detect removal
 of a valid terminal suffix or whole run without an external anchor/inventory.
+
+## Read-only v2 index derivation (2026-11-01)
+
+`verifyv2.BuildIndex(runDir, expectedRunID)` first performs the complete filesystem,
+segment and referenced-blob verification above, then derives an index in memory.
+It does not read, create, replace or synchronize `index.json`. Any verification
+error returns a zero index without partial entries, including final truncation,
+missing/replaced blobs and unsupported signed state. The same trusted directory,
+quiescent-tree and exclusive-writer preconditions apply throughout the call.
+
+The disposable JSON representation has `schema_version` exactly 2, `run_id`,
+`event_count`, `terminal_event_hash` and `entries`. Each entry has `sequence`
+(recorder sequence), `event_id`, `segment_number`, `offset`, `length` and
+`event_hash`. Digests use lowercase SHA-256 hex. Entries follow recorder sequence
+order. Offsets are zero-based bytes within the named canonical segment; lengths
+include the complete u32 length prefix, body and CRC32C. They never refer to a
+global concatenation of segments. An empty run has zero count/hash and `entries`
+as an empty array. A header-only final segment contributes no entry.
+
+Go `encoding/json` serializes this map-free structure deterministically. These
+bytes are disposable presentation, not canonical signing bytes or a frozen
+authoritative format. V1 index schema and all permanent fixtures are unchanged.
+An existing absent, malformed, forged, stale or symlinked index has no influence
+on the result. A valid cached index cannot excuse a changed blob or segment.
+
+The derived terminal hash does not authenticate open state or detect valid suffix
+deletion. A later index consumer must revalidate authoritative state before using
+cached locations; this builder supplies neither a filesystem snapshot nor an
+authenticated lookup API. Durable atomic index publication, signed-state index
+rebuilds and SQLite remain unfinished. This read-only section does not waive the
+independent Go/C/Python acceptance prerequisite for a v2 segment writer.

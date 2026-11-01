@@ -85,6 +85,12 @@
 - [x] Test permanent run fixtures on disk, malformed layouts, missing/replaced
   blobs, static symlink/FIFO substitutions, unchanged filesystem state and the
   unauthenticated valid-prefix limitation.
+- [x] Derive a deterministic in-memory v2 index only after full filesystem/blob
+  verification, with segment-local framed-record locations checked against
+  permanent independent fixtures; never read or publish the disposable cache.
+- [x] Test cache independence, empty runs/final segments, caller mutation,
+  corrupt/truncated/signed-state failures without partial indexes, changed blobs
+  despite valid caches, and the cached-terminal-hash suffix-deletion limitation.
 - [ ] Add durable numbered file rotation and safe v2 content-addressed blobs.
 - [ ] Add synchronized v2 append/recovery and partial-write/sync/response-loss tests.
 - [ ] Add synchronized signed checkpoints and rebuildable v2 index.
@@ -135,3 +141,15 @@ No push is authorized on October 30; the next possible gate is November 8.
 
 The current phase table is in [roadmap](roadmap.md). November 5 supersedes the
 original November 8 Phase 1A gate quoted in the historical evidence above.
+
+## Automation checkpoint evidence — 2026-11-01
+
+Phase 1A remains active and incomplete. Started with a clean `main` at `4f2b437`,
+six commits ahead of cached `origin/main`; remote state was not refreshed. Added
+read-only in-memory index derivation from fully verified open v2 segments/blobs.
+Durable index publication and expected-key signed-state rebuilding remain open;
+the combined checkpoint/index acceptance item above is deliberately unchecked.
+Exact checks are recorded in [project state](project-state.md). Actual supplied
+SBUnix source/revision and target tooling remain absent, blocking independent C
+acceptance and the v2 segment writer. No later phase began and no push was made.
+The next possible push remains November 5, only after the complete milestone gate.

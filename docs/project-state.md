@@ -1,21 +1,22 @@
 # Project state
 
-Updated: 2026-10-30 (America/New_York).
+Updated: 2026-11-01 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
 event-v2 foundation and segment codec are retained as local commits `ad83cad`,
 `1e60b85` and `778d27a`. Permanent independent segment fixtures and read-only
-cross-segment verification were checkpointed at `3f0f52f` on October 29. This run
-adds one passing local section: read-only filesystem discovery and referenced-blob
-verification for v2 open runs.
+cross-segment verification were checkpointed at `3f0f52f` on October 29. Read-only
+filesystem discovery and referenced-blob verification followed at `31c69d0`.
+This run adds one passing local section: deterministic in-memory v2 index derivation
+after full segment/blob verification, without reading or publishing a cache.
 
 The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
-superseded. No push was attempted on October 30. The implementation run started with
-a clean `main` at `3f0f52f`, four commits ahead of cached `origin/main`; remote state was not
+superseded. No push was attempted on November 1. This run started with a clean
+`main` at `4f2b437`, six commits ahead of cached `origin/main`; remote state was not
 refreshed during this local section. Later phases require earlier phases to be
 complete and pushed. No later phase has begun. SBUnix source/revision and its
 build/test support are still absent.
@@ -100,6 +101,52 @@ and never repairs incomplete or corrupt input. It requires a quiescent tree unde
 exclusive writer ownership and supplies no snapshot or concurrent-host defense.
 Neither layer authenticates signatures or establishes durability. A valid open-run
 prefix passes without an external terminal anchor; suffix deletion is undetectable.
+
+`verifyv2.BuildIndex` now derives schema-v2 event locations from that complete
+verification, in recorder sequence order. Each entry carries event ID/hash,
+segment number and segment-local full-frame offset/length. Empty runs use an empty
+entries array and zero count/hash; header-only final segments add no entries.
+The map-free structure serializes deterministically with Go `encoding/json`.
+Missing, malformed, forged, stale or symlinked caches have no influence. Any
+verification error returns a zero index, never partially usable locations.
+It writes nothing and does not authenticate open state, supply a snapshot, publish
+a durable cache or rebuild signed state. V1 code and permanent fixtures are unchanged.
+
+## Checkpoint checks executed on 2026-11-01
+
+Current work date is November 1 in America/New_York (UTC-05:00). Environment remains
+Go 1.26.2 darwin/arm64 and Python 3.14.5. Go checks use
+`GOCACHE=/tmp/aegis-go-build-cache`. No project AGENTS.md, supplied SBUnix source,
+revision or target-toolchain support was found. The independent Go/C/Python writer
+acceptance prerequisite is still blocked; no v2 writer or later-phase work began.
+
+| Command/check | Result |
+|---|---|
+| `gofmt -w internal/verifyv2/index.go internal/verifyv2/index_test.go internal/verifyv2/verify_test.go` | Completed; full formatting check passed |
+| `go test -timeout=30s -coverprofile=/tmp/aegis-phase1a-indexv2-coverage.out ./internal/verifyv2` with the cache above | Passed; changed-package statement coverage 90.4% |
+| `go tool cover -func=/tmp/aegis-phase1a-indexv2-coverage.out` | `BuildIndex` 100.0%; `Verify` 96.2%; filename parser 100.0% |
+| `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed formatting, all 9 Go packages, race detection, vet and all 6 Python vector tests; unchanged Go packages reused cached results |
+| Local Markdown target existence check | Passed; 16 targets checked and rechecked before commit |
+| Worktree known-secret-pattern scan | No findings in 98 tracked/nonignored files; covers known private-key, GitHub, AWS and OpenAI token patterns only |
+| `git diff --check` | Passed; staged diff rechecked before commit |
+
+Tests compare the complete derived index against independent permanent fixture
+locations/hashes and decode each indexed byte slice as exactly one framed record.
+They check deterministic repeated serialization, empty-run representation,
+header-only final segments, cache loss/forgery/malformed bytes/directories/symlinks,
+caller mutation independence and unchanged filesystem contents/modes/names.
+Existing filesystem adversarial tests now also require a zero index and matching
+error for malformed layouts, corruption, truncation, wrong run binding, missing or
+changed blobs, conflicting blob sizes, static symlinks and unsupported signed state.
+A valid cached index cannot hide a replaced blob. A valid suffix deletion still
+passes with a shorter rebuilt index, explicitly demonstrating the external-anchor
+requirement rather than treating the old cache as authoritative.
+
+These are section checks, not the complete Phase 1A gate. Durable writer/rotation,
+blob publication, append/recovery fault handling, signed checkpoints and durable
+index publication remain incomplete. No applicable QEMU/kernel/end-to-end path
+exists without supplied SBUnix source/support. History secret scanning and fresh
+remote-divergence checks remain final-gate work. No push, tag, release or deployment.
 
 ## Checkpoint checks executed on 2026-10-30
 
@@ -192,7 +239,8 @@ checks, history secret scan, clean worktree, and fresh remote-divergence check.
 - Synchronized append and truncated-tail recovery, with partial-write, sync-failure
   and lost-response tests; no repair of complete corrupt records.
 - A rebuildable v2 index and synchronized signed incremental checkpoints, including
-  expected-key verification and deletion/rollback cases.
+  expected-key verification and deletion/rollback cases. Read-only in-memory index
+  derivation is implemented; durable publication and signed-state rebuilds are not.
 - Exact remaining checkpoint/rotation contracts and acceptance evidence. ADR 0007
   remains proposed. Preserve v1 support throughout.
 - Independent C acceptance requires the actual supplied SBUnix source/revision and
@@ -228,6 +276,7 @@ export GOCACHE=/tmp/aegis-go-build-cache
 make check
 go test -coverprofile=/tmp/aegis-phase1a-segment-coverage.out ./internal/segment
 go test -timeout=30s -coverprofile=/tmp/aegis-phase1a-verifyv2-coverage.out ./internal/verifyv2
+go test -timeout=30s -coverprofile=/tmp/aegis-phase1a-indexv2-coverage.out ./internal/verifyv2
 ```
 
 Checks create temporary test keys only; they do not start a service or contact a
