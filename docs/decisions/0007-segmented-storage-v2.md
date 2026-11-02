@@ -56,3 +56,13 @@ IDs, sequences and hashes. An existing cache is neither read nor trusted, and
 failures return no partial index. This is not durable index publication, signed
 checkpoint verification, or acceptance of the proposed writer format. The ADR and
 independent Go/C/Python writer gate remain unchanged.
+
+## Read-only tail inspection evidence, 2026-11-02
+
+`segment.InspectTail` now identifies an incomplete final record in supplied
+open-run byte images and fully verifies the retained run prefix. It requires a
+complete final header, rejects complete corruption and nonterminal truncation,
+and returns no partial result on error. Permanent independent fixture offsets
+check every byte-cut boundary. See [crash recovery](../crash-recovery.md) for the
+precise scope. This does not implement filesystem repair, checkpoint bounds,
+blob validation or synchronization, accept this ADR, or waive C/toolchain review.

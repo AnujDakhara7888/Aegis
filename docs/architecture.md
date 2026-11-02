@@ -86,3 +86,10 @@ schema-v2 event locations in memory. Locations include segment number and the
 segment-local frame offset/length and event hash. It never reads or writes an
 index file and returns no partial index on error. Cache publication and signed-state
 rebuilding remain unfinished; cached hashes cannot act as trusted terminal anchors.
+
+`segment.InspectTail` can now inspect supplied open-run images with an incomplete
+final record and verify the retained prefix across all segments. It reports a
+segment-local boundary without changing bytes. It supplies no filesystem repair,
+blob/checkpoint validation or durability guarantee; the signed-state filesystem
+rejection remains in force. Durable recovery still requires those checks and
+exclusive writer ownership before synchronized repair.

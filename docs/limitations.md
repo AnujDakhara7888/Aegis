@@ -69,3 +69,10 @@ signed state or provides a snapshot. A cached terminal hash cannot detect remova
 of a valid suffix: rebuilding reflects the remaining unauthenticated prefix.
 Durable atomic index publication and expected-key signed-state rebuilds are still
 unimplemented. The independent Go/C/Python writer acceptance gate remains in force.
+
+The read-only v2 tail inspector identifies incomplete final record bytes and
+verifies the retained run prefix in supplied images. It does not check blobs,
+signed checkpoint bounds or filesystem state, and cannot authorize truncation or
+prove a crash occurred. Partial headers are refused. Durable recovery and its I/O
+fault tests remain unfinished; a valid deleted suffix remains undetectable without
+an external anchor. No v1 behavior or permanent fixture is changed.

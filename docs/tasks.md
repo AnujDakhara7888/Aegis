@@ -92,6 +92,11 @@
   corrupt/truncated/signed-state failures without partial indexes, changed blobs
   despite valid caches, and the cached-terminal-hash suffix-deletion limitation.
 - [ ] Add durable numbered file rotation and safe v2 content-addressed blobs.
+- [x] Inspect incomplete final record byte images without mutation, verify the
+  retained run prefix, and report segment-local boundaries; refuse partial
+  headers, complete corruption, nonterminal truncation and exceeded limits.
+- [x] Check every byte cut against permanent independent complete-run fixture
+  offsets, cross-segment semantic faults and the exact 10,000-record boundary.
 - [ ] Add synchronized v2 append/recovery and partial-write/sync/response-loss tests.
 - [ ] Add synchronized signed checkpoints and rebuildable v2 index.
 - [ ] Run the complete Phase 1A milestone gate and push only on 2026-11-05 if complete.
@@ -153,3 +158,15 @@ Exact checks are recorded in [project state](project-state.md). Actual supplied
 SBUnix source/revision and target tooling remain absent, blocking independent C
 acceptance and the v2 segment writer. No later phase began and no push was made.
 The next possible push remains November 5, only after the complete milestone gate.
+
+## Automation checkpoint evidence — 2026-11-02
+
+Phase 1A remains active and incomplete. Started clean on `main` at `a9cb4a9`,
+seven ahead of cached `origin/main`; no remote refresh. Added read-only open-run
+byte-image tail inspection with independently pinned byte-cut boundaries and
+retained-prefix verification. The synchronized append/recovery item stays unchecked:
+filesystem repair, blobs/checkpoint bounds and I/O fault tests are not implemented
+by this API. Exact checks and coverage are in [project state](project-state.md).
+Actual supplied SBUnix source/revision and target tooling remain absent, blocking
+independent C acceptance and the v2 writer. No later phase began and no push was
+made. Push only November 5 if the entire Phase 1A gate passes.

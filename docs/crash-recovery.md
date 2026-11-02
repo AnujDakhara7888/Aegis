@@ -50,3 +50,29 @@ Signed checkpoints are atomically published after their covered segment state is
 synchronized. Recovery must classify side-effect operations as safe retry,
 reconciliation required, compensation/human intervention, or permanent failure;
 it must never blindly repeat an unknown irreversible dispatch.
+
+### Read-only v2 tail inspection (2026-11-02)
+
+`segment.InspectTail(expectedRunID, images)` inspects ordered open-run byte images
+without changing them. On success it returns fully verified retained segments,
+the retained byte boundary within the final segment, and the byte count of an
+incomplete final record fragment. A complete run returns zero incomplete bytes.
+The caller must keep input images quiescent throughout inspection.
+
+The final header must be complete and valid; partial headers return `ErrTruncated`
+with no inspection result. The inspector scans record framing, stops only at an
+incomplete final record, and applies complete-run verification to the retained
+prefix. Thus an invalid earlier event, cross-segment parent/source/sequence/link
+failure, complete corrupt record, nonterminal truncation or exceeded segment limit
+returns an error and no partial result. A fragment after 10,000 complete records
+is corruption, because an append should have rotated before starting it. A valid
+header-only final segment remains allowed. No new bytes or fixture values change.
+
+This result is not permission to truncate a file. It does not discover filesystem
+state, check referenced blobs, authenticate checkpoints or establish durability.
+Future recovery must verify blobs and expected-key checkpoint bounds under
+exclusive writer ownership before any repair, then synchronize changes before
+acknowledgement. Signed-state files remain unsupported by `verifyv2.Verify` and
+`BuildIndex`. Incomplete bytes do not prove a process crash, and a valid deleted
+suffix still needs a separately trusted anchor to detect. The filesystem writer,
+repair operations and partial-write/sync/response-loss tests remain unfinished.

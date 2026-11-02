@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-01 (America/New_York).
+Updated: 2026-11-02 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -8,15 +8,16 @@ event-v2 foundation and segment codec are retained as local commits `ad83cad`,
 `1e60b85` and `778d27a`. Permanent independent segment fixtures and read-only
 cross-segment verification were checkpointed at `3f0f52f` on October 29. Read-only
 filesystem discovery and referenced-blob verification followed at `31c69d0`.
-This run adds one passing local section: deterministic in-memory v2 index derivation
-after full segment/blob verification, without reading or publishing a cache.
+Read-only deterministic in-memory v2 index derivation followed at `a9cb4a9`.
+This run adds one passing local section: byte-image tail inspection that verifies
+the retained run prefix without mutating images or performing filesystem repair.
 
 The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
-superseded. No push was attempted on November 1. This run started with a clean
-`main` at `4f2b437`, six commits ahead of cached `origin/main`; remote state was not
+superseded. No push was attempted on November 2. This run started with a clean
+`main` at `a9cb4a9`, seven commits ahead of cached `origin/main`; remote state was not
 refreshed during this local section. Later phases require earlier phases to be
 complete and pushed. No later phase has begun. SBUnix source/revision and its
 build/test support are still absent.
@@ -111,6 +112,50 @@ Missing, malformed, forged, stale or symlinked caches have no influence. Any
 verification error returns a zero index, never partially usable locations.
 It writes nothing and does not authenticate open state, supply a snapshot, publish
 a durable cache or rebuild signed state. V1 code and permanent fixtures are unchanged.
+
+## Checkpoint checks executed on 2026-11-02
+
+Current work date is November 2 in America/New_York (UTC-05:00). Environment remains
+Go 1.26.2 darwin/arm64 and Python 3.14.5. No applicable AGENTS.md or actual supplied
+SBUnix source/revision/target tooling was found. The independent Go/C/Python
+writer-acceptance gate remains blocked; no v2 writer or later phase began.
+
+`segment.InspectTail` reports a retained segment-local boundary and incomplete
+final-record byte count, with complete-run verification of the retained prefix.
+Complete runs return zero incomplete bytes. Partial final headers, complete corrupt
+records, nonterminal truncation, exceeded limits and invalid retained history
+return an error with no partial result. Images and their slice headers are unchanged.
+See [crash recovery](crash-recovery.md) for the contract. This is read-only inspection,
+not filesystem recovery or permission to truncate checkpoint-covered state.
+
+| Command/check | Result |
+|---|---|
+| `gofmt -w internal/segment/tail.go internal/segment/tail_test.go` | Completed; full formatting check passed |
+| `GOCACHE=/tmp/aegis-go-build-cache go test -count=1 -timeout=30s -coverprofile=/tmp/aegis-phase1a-tail-coverage.out ./internal/segment` | Passed; changed-package statement coverage 93.6% |
+| `go tool cover -func=/tmp/aegis-phase1a-tail-coverage.out` with that cache | `InspectTail` and `VerifyRun` 100.0% |
+| `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed all 9 Go packages, race detection, vet, formatting and 6 Python vector tests; unchanged packages reused cached results |
+| Local Markdown target existence check | Passed; 12 unique local targets across repository Markdown files |
+| Worktree known-secret-pattern scan | No findings in 100 tracked/nonignored files; limited private-key, AWS, GitHub and OpenAI token patterns |
+| `git diff --check` | Passed; staged diff rechecked before commit |
+
+Tests check every byte cut in both permanent complete-run fixtures against their
+independent header/record offsets, hashes and logical events. They cover empty
+runs/final segments, incomplete headers, complete CRC and length corruption,
+nonterminal truncation, cross-segment source/parent/ID/link failures before a
+partial suffix, complete invalid final-record semantics, wrong run binding,
+missing/oversized segments, unchanged input images and the exact 10,000-record
+boundary plus a forbidden extra fragment. Valid suffix deletion still succeeds
+without an external anchor, explicitly retaining the known trust limitation.
+
+These are section checks, not the complete milestone gate. The inspector does not
+check blobs, filesystem state or signed checkpoint bounds, and performs no repair
+or synchronization. Durable segments/rotation, safe blob publication, append and
+recovery I/O fault tests, signed checkpoints and durable index publication remain
+incomplete. No QEMU/kernel path is applicable without genuine SBUnix source and
+support. History secret scanning and fresh remote-divergence checks remain final
+gate work. V1 code and every permanent fixture remain unchanged. No push, tag,
+release or deployment; November 5 remains the sole possible Phase 1A push date,
+contingent on the full gate passing.
 
 ## Checkpoint checks executed on 2026-11-01
 
@@ -274,6 +319,7 @@ OpenTelemetry stay deferred. No release, tag or deployment is authorized.
 ```sh
 export GOCACHE=/tmp/aegis-go-build-cache
 make check
+go test -count=1 -timeout=30s -coverprofile=/tmp/aegis-phase1a-tail-coverage.out ./internal/segment
 go test -coverprofile=/tmp/aegis-phase1a-segment-coverage.out ./internal/segment
 go test -timeout=30s -coverprofile=/tmp/aegis-phase1a-verifyv2-coverage.out ./internal/verifyv2
 go test -timeout=30s -coverprofile=/tmp/aegis-phase1a-indexv2-coverage.out ./internal/verifyv2

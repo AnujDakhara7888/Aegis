@@ -227,3 +227,14 @@ cached locations; this builder supplies neither a filesystem snapshot nor an
 authenticated lookup API. Durable atomic index publication, signed-state index
 rebuilds and SQLite remain unfinished. This read-only section does not waive the
 independent Go/C/Python acceptance prerequisite for a v2 segment writer.
+
+## Read-only v2 tail inspection (2026-11-02)
+
+`segment.InspectTail` accepts ordered open-run byte images and reports a verified
+retained prefix plus a segment-local byte boundary and incomplete-tail byte count.
+It accepts only an incomplete final record after a complete valid header, subject
+to existing byte/record limits. Complete corruption, invalid retained semantics
+and nonterminal truncation fail without a partial result. See
+[crash recovery](crash-recovery.md) for the exact contract and required checks
+before any future repair. No filesystem data is changed or synchronized; blobs,
+signed checkpoint bounds and durable recovery remain outside this byte-image API.
