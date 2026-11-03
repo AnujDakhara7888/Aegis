@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-02 (America/New_York).
+Updated: 2026-11-03 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -9,15 +9,16 @@ event-v2 foundation and segment codec are retained as local commits `ad83cad`,
 cross-segment verification were checkpointed at `3f0f52f` on October 29. Read-only
 filesystem discovery and referenced-blob verification followed at `31c69d0`.
 Read-only deterministic in-memory v2 index derivation followed at `a9cb4a9`.
-This run adds one passing local section: byte-image tail inspection that verifies
-the retained run prefix without mutating images or performing filesystem repair.
+Read-only byte-image tail inspection followed at `09cb3cf`. This run adds one
+passing local section: filesystem tail inspection with retained-record and blob
+verification, segment-local boundaries and no filesystem repair.
 
 The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
-superseded. No push was attempted on November 2. This run started with a clean
-`main` at `a9cb4a9`, seven commits ahead of cached `origin/main`; remote state was not
+superseded. No push was attempted on November 3. This run started with a clean
+`main` at `09cb3cf`, eight commits ahead of cached `origin/main`; remote state was not
 refreshed during this local section. Later phases require earlier phases to be
 complete and pushed. No later phase has begun. SBUnix source/revision and its
 build/test support are still absent.
@@ -112,6 +113,51 @@ Missing, malformed, forged, stale or symlinked caches have no influence. Any
 verification error returns a zero index, never partially usable locations.
 It writes nothing and does not authenticate open state, supply a snapshot, publish
 a durable cache or rebuild signed state. V1 code and permanent fixtures are unchanged.
+
+## Checkpoint checks executed on 2026-11-03
+
+Current work date is November 3 in America/New_York (UTC-05:00). Environment remains
+Go 1.26.2 darwin/arm64 and Python 3.14.5. No applicable AGENTS.md or actual supplied
+SBUnix source/revision/target tooling was found. Independent C acceptance on the
+verified SBUnix toolchain still blocks the v2 writer; no later phase began.
+
+`verifyv2.InspectTail` now performs read-only filesystem discovery and retained-run
+verification, then checks every blob referenced by a complete retained record.
+It reports the final segment number, retained segment-local byte boundary,
+incomplete byte count, and verified retained report. The existing strict `Verify`
+and `BuildIndex` still reject final truncation. Shared discovery/blob helpers keep
+layout, signed-state, symlink and special-file rejection consistent across APIs.
+No file is created, repaired, truncated, replaced or synchronized.
+
+| Command/check | Result |
+|---|---|
+| `gofmt -w internal/verifyv2/verify.go internal/verifyv2/verify_test.go internal/verifyv2/tail.go internal/verifyv2/tail_test.go` | Completed; full formatting check passed |
+| `GOCACHE=/tmp/aegis-go-build-cache go test -count=1 -timeout=30s -coverprofile=/tmp/aegis-phase1a-fstail-coverage.out ./internal/verifyv2` | Passed; changed-package statement coverage 91.8% |
+| `go tool cover -func=/tmp/aegis-phase1a-fstail-coverage.out` with that cache | `InspectTail`, `Verify`, `verifyReport` and `BuildIndex` 100.0% |
+| `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed all 9 Go packages, race detection, vet, formatting and 6 Python vector tests; unchanged packages reused cached results |
+| Local Markdown target existence check | Passed; 12 unique local targets across repository Markdown files |
+| Worktree known-secret-pattern scan | No findings in 102 tracked/nonignored files; limited private-key, AWS, GitHub and OpenAI token patterns |
+| `git diff --check` | Passed; staged diff rechecked before commit |
+
+Tests exercise every byte cut in the permanent independent complete-run fixtures
+through filesystem reads, comparing pinned boundaries, counts, hashes, logical
+events, offsets and lengths. Complete inspection agrees with strict verification.
+A blob reference becomes authoritative only when its entire valid record exists;
+missing/replaced retained blobs fail even beside an incomplete next record. Tests
+also cover forged caches, earlier CRC/boundary/truncation faults, signed markers
+beside partial records, missing runs and unchanged filesystem snapshots. Existing
+layout, blob, symlink and Darwin FIFO failure tests now also exercise inspection.
+A valid deleted suffix remains undetectable without a trusted external anchor.
+
+These are section checks, not the complete Phase 1A gate. The inspection requires
+a quiescent, exclusively owned directory, holds the run in memory and supplies no
+snapshot, authenticated checkpoint bounds or proof of a crash. Durable segments/
+rotation, safe blob publication, synchronized append/recovery and I/O fault tests,
+signed checkpoints and durable index publication remain incomplete. No applicable
+kernel/QEMU path exists without genuine SBUnix source/support. History secret
+scanning and fresh remote-divergence checks remain final-gate work. V1 code and all
+permanent fixtures are unchanged. No push, tag, release or deployment; push only on
+November 5 if the entire milestone gate passes. A missed gate needs revised dates.
 
 ## Checkpoint checks executed on 2026-11-02
 
@@ -319,6 +365,7 @@ OpenTelemetry stay deferred. No release, tag or deployment is authorized.
 ```sh
 export GOCACHE=/tmp/aegis-go-build-cache
 make check
+go test -count=1 -timeout=30s -coverprofile=/tmp/aegis-phase1a-fstail-coverage.out ./internal/verifyv2
 go test -count=1 -timeout=30s -coverprofile=/tmp/aegis-phase1a-tail-coverage.out ./internal/segment
 go test -coverprofile=/tmp/aegis-phase1a-segment-coverage.out ./internal/segment
 go test -timeout=30s -coverprofile=/tmp/aegis-phase1a-verifyv2-coverage.out ./internal/verifyv2

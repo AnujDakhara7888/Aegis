@@ -93,3 +93,11 @@ segment-local boundary without changing bytes. It supplies no filesystem repair,
 blob/checkpoint validation or durability guarantee; the signed-state filesystem
 rejection remains in force. Durable recovery still requires those checks and
 exclusive writer ownership before synchronized repair.
+
+The separate `verifyv2.InspectTail` filesystem API now combines canonical discovery,
+read-only byte-image inspection and verification of blobs referenced by retained
+complete records. It reports the final segment number and local retained/incomplete
+byte counts without changing files. Shared discovery/blob checks preserve strict
+layout and signed-state rejection. `Verify`/`BuildIndex` still reject truncation.
+Inspection requires a quiescent exclusively owned tree and is neither a snapshot,
+checkpoint authentication nor recovery authorization. Durable repair remains open.

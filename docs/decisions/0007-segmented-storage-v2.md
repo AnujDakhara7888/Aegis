@@ -66,3 +66,14 @@ and returns no partial result on error. Permanent independent fixture offsets
 check every byte-cut boundary. See [crash recovery](../crash-recovery.md) for the
 precise scope. This does not implement filesystem repair, checkpoint bounds,
 blob validation or synchronization, accept this ADR, or waive C/toolchain review.
+
+## Read-only filesystem tail evidence, 2026-11-03
+
+`verifyv2.InspectTail` now combines canonical filesystem discovery, byte-image tail
+inspection and verification of blobs referenced by complete retained records.
+It reports a final segment number and local retained/incomplete byte counts, with
+no partial result on failure and no filesystem changes. Signed markers remain
+unsupported even beside a partial record; strict verification/index building still
+reject final truncation. See [crash recovery](../crash-recovery.md). This does not
+implement durable repair, authenticate checkpoint bounds, accept this ADR or waive
+the independent C/toolchain writer prerequisite.

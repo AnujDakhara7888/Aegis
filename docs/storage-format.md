@@ -238,3 +238,27 @@ and nonterminal truncation fail without a partial result. See
 [crash recovery](crash-recovery.md) for the exact contract and required checks
 before any future repair. No filesystem data is changed or synchronized; blobs,
 signed checkpoint bounds and durable recovery remain outside this byte-image API.
+
+## Read-only v2 filesystem tail inspection (2026-11-03)
+
+`verifyv2.InspectTail(runDir, expectedRunID)` uses the same discovery, confinement,
+numbering and signed-state rejection as strict filesystem verification. It applies
+`segment.InspectTail` to the images, then verifies every blob referenced by the
+retained complete records before returning anything. A payload hash inside an
+incomplete record is not an authoritative reference; its blob may be absent.
+Missing, replaced or conflicting blobs of complete retained records fail closed.
+The cache and orphan blobs remain ignored.
+
+The result contains the verified retained `Report`, final segment number,
+segment-local retained byte boundary and incomplete byte count. A complete run
+returns the same report as strict verification and zero incomplete bytes. Partial
+headers, complete corruption and nonterminal truncation return no partial result.
+Any manifest/checkpoints entry is refused even beside an incomplete record.
+`Verify` and `BuildIndex` retain their strict final-truncation errors.
+
+This API performs no filesystem mutation, synchronization or recovery. Its result
+is not permission to truncate. The same quiescent-tree, exclusive-writer, trusted
+run-directory and whole-run-memory limits apply; inspection is not a snapshot,
+authenticated checkpoint or evidence of a crash. Valid suffix deletion remains
+undetectable. Future repair still requires verified expected-key checkpoint bounds
+and synchronized changes. No writer acceptance prerequisite is waived.

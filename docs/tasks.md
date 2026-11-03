@@ -97,6 +97,10 @@
   headers, complete corruption, nonterminal truncation and exceeded limits.
 - [x] Check every byte cut against permanent independent complete-run fixture
   offsets, cross-segment semantic faults and the exact 10,000-record boundary.
+- [x] Inspect a quiescent open v2 filesystem tail without repair, verifying every
+  retained complete record and referenced blob before reporting a boundary.
+- [x] Check permanent fixture byte cuts on disk, blob-reference completion,
+  retained corruption, signed-state refusal and unchanged filesystem snapshots.
 - [ ] Add synchronized v2 append/recovery and partial-write/sync/response-loss tests.
 - [ ] Add synchronized signed checkpoints and rebuildable v2 index.
 - [ ] Run the complete Phase 1A milestone gate and push only on 2026-11-05 if complete.
@@ -170,3 +174,17 @@ by this API. Exact checks and coverage are in [project state](project-state.md).
 Actual supplied SBUnix source/revision and target tooling remain absent, blocking
 independent C acceptance and the v2 writer. No later phase began and no push was
 made. Push only November 5 if the entire Phase 1A gate passes.
+
+## Automation checkpoint evidence — 2026-11-03
+
+Phase 1A remains active and incomplete. Started clean on `main` at `09cb3cf`, eight
+ahead of cached `origin/main`; no remote refresh. Added read-only filesystem tail
+inspection with complete retained-record/blob verification and independently pinned
+byte-cut boundaries. Strict `Verify`/`BuildIndex` still reject truncated records.
+Synchronized append/recovery acceptance remains unchecked: inspection never writes,
+synchronizes or authorizes repair. Checks and coverage are in
+[project state](project-state.md). Actual supplied SBUnix source/revision and target
+tooling remain absent, blocking independent C acceptance and the v2 writer. No
+later phase began; no push was made. Push only November 5 if the complete Phase 1A
+gate passes. Missing prerequisites do not permit a later-phase start or alternate
+push date; a missed gate requires revised dates.

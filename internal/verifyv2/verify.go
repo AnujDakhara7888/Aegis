@@ -41,26 +41,46 @@ type Report struct {
 // Signed state is refused until expected-key v2 verification is implemented.
 // Errors return no partial report, and incomplete final data is never repaired.
 func Verify(runDir, runID string) (Report, error) {
+	root, err := openRun(runDir, runID)
+	if err != nil {
+		return Report{}, err
+	}
+	defer root.Close()
+	images, err := readImages(root)
+	if err != nil {
+		return Report{}, err
+	}
+	verified, err := segment.VerifyRun(runID, images)
+	if err != nil {
+		return Report{}, err
+	}
+	return verifyReport(root, runID, verified)
+}
+
+func openRun(runDir, runID string) (*os.Root, error) {
 	if err := event.ValidateID(runID); err != nil {
-		return Report{}, fmt.Errorf("%w: invalid expected run ID", ErrCorrupt)
+		return nil, fmt.Errorf("%w: invalid expected run ID", ErrCorrupt)
 	}
 	root, err := os.OpenRoot(runDir)
 	if errors.Is(err, os.ErrNotExist) {
-		return Report{}, ErrRunNotFound
+		return nil, ErrRunNotFound
 	}
 	if err != nil {
-		return Report{}, fmt.Errorf("open run directory: %w", err)
+		return nil, fmt.Errorf("open run directory: %w", err)
 	}
-	defer root.Close()
+	return root, nil
+}
+
+func readImages(root *os.Root) ([][]byte, error) {
 	entries, err := readDirectory(root)
 	if err != nil {
-		return Report{}, err
+		return nil, err
 	}
 	// Inspect every entry before reading segments, so signed state never silently
 	// falls back to unauthenticated open-run verification, even if it is malformed.
 	for _, entry := range entries {
 		if entry.Name() == "manifest.json" || entry.Name() == "checkpoints" {
-			return Report{}, fmt.Errorf("%w: %s is present", ErrUnsupportedState, entry.Name())
+			return nil, fmt.Errorf("%w: %s is present", ErrUnsupportedState, entry.Name())
 		}
 	}
 	type segmentFile struct {
@@ -75,7 +95,7 @@ func Verify(runDir, runID string) (Report, error) {
 		}
 		number, err := segmentNumber(name)
 		if err != nil {
-			return Report{}, err
+			return nil, err
 		}
 		files = append(files, segmentFile{name, number})
 	}
@@ -83,18 +103,18 @@ func Verify(runDir, runID string) (Report, error) {
 	images := make([][]byte, 0, len(files))
 	for index, file := range files {
 		if uint64(file.number) != uint64(index)+1 {
-			return Report{}, fmt.Errorf("%w: missing segment %d", ErrCorrupt, index+1)
+			return nil, fmt.Errorf("%w: missing segment %d", ErrCorrupt, index+1)
 		}
 		image, err := readSegment(root, file.name)
 		if err != nil {
-			return Report{}, err
+			return nil, err
 		}
 		images = append(images, image)
 	}
-	verified, err := segment.VerifyRun(runID, images)
-	if err != nil {
-		return Report{}, err
-	}
+	return images, nil
+}
+
+func verifyReport(root *os.Root, runID string, verified []segment.VerifiedSegment) (Report, error) {
 	report := Report{RunID: runID, Segments: verified}
 	references := make(map[event.Digest]uint64)
 	for _, image := range verified {

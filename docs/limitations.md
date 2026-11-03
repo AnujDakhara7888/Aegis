@@ -76,3 +76,11 @@ signed checkpoint bounds or filesystem state, and cannot authorize truncation or
 prove a crash occurred. Partial headers are refused. Durable recovery and its I/O
 fault tests remain unfinished; a valid deleted suffix remains undetectable without
 an external anchor. No v1 behavior or permanent fixture is changed.
+
+The filesystem tail inspector now discovers segments and verifies retained-record
+blobs before reporting a local boundary. Incomplete bytes establish no authoritative
+blob references. Signed-state markers remain unsupported, and any retained-record
+or blob failure returns no partial report. This read-only API requires a quiescent,
+exclusively owned tree and retains the run in memory. It changes no files, does not
+authenticate checkpoint bounds, prove a crash occurred or authorize truncation.
+Strict verification and index building still reject incomplete final records.

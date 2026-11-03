@@ -49,3 +49,10 @@ configured run directory, exclusive writer ownership and quiescent tree are trus
 preconditions. This is not a snapshot or defense against a concurrently hostile
 host, mount changes, hard-link mutation or valid terminal-suffix deletion. It does
 not make open history authenticated or demonstrate safe blob publication.
+
+Read-only filesystem tail inspection verifies every complete retained record and
+its blobs before reporting an incomplete terminal fragment. The fragment cannot
+suppress an earlier failure or signed-state marker. A payload reference inside
+incomplete bytes has no authority. Inspection performs no repair and cannot prove
+that a crash occurred or authenticate a checkpoint boundary. It retains the same
+trusted-directory, quiescent-tree and unauthenticated-suffix limitations above.

@@ -110,6 +110,15 @@ func requireFailureUnchanged(t *testing.T, dir, runID string, want error) {
 	if !errors.Is(err, want) || !reflect.DeepEqual(index, Index{}) {
 		t.Fatalf("expected %v and no partial index; got %+v, %v", want, index, err)
 	}
+	// Final record truncation is intentionally inspectable; the filesystem tail
+	// tests check its retained report separately. All other shared failures must
+	// also fail inspection, including signed markers, symlinks and special files.
+	if !errors.Is(want, ErrTruncated) {
+		tail, err := InspectTail(dir, runID)
+		if !errors.Is(err, want) || !reflect.DeepEqual(tail, TailInspection{}) {
+			t.Fatalf("expected %v and no partial inspection; got %+v, %v", want, tail, err)
+		}
+	}
 	if !reflect.DeepEqual(snapshot(t, dir), before) {
 		t.Fatal("failed verification changed filesystem state")
 	}

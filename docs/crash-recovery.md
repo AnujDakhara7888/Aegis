@@ -76,3 +76,21 @@ acknowledgement. Signed-state files remain unsupported by `verifyv2.Verify` and
 `BuildIndex`. Incomplete bytes do not prove a process crash, and a valid deleted
 suffix still needs a separately trusted anchor to detect. The filesystem writer,
 repair operations and partial-write/sync/response-loss tests remain unfinished.
+
+### Read-only filesystem inspection (2026-11-03)
+
+`verifyv2.InspectTail(runDir, expectedRunID)` now discovers numbered segments,
+inspects their retained prefix and verifies every blob referenced by its complete
+records before returning a segment number, retained local boundary and incomplete
+byte count. References in incomplete bytes have no authority. Any retained blob
+failure, complete corruption or nonterminal truncation returns no partial result.
+Partial final headers are refused. Any manifest/checkpoints marker returns
+`ErrUnsupportedState` even beside an incomplete record, so signed state cannot
+silently fall back to open-run inspection. Strict verification/index building still
+reject final truncation.
+
+The caller must keep the directory quiescent under exclusive writer ownership.
+Inspection changes no files and cannot authorize truncation, authenticate checkpoint
+bounds, establish durability or prove that a crash caused the incomplete bytes.
+A later repair must still check trusted checkpoint bounds and synchronize changes.
+Durable recovery and its I/O fault tests remain unfinished.
