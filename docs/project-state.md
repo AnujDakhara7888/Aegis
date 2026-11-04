@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-03 (America/New_York).
+Updated: 2026-11-04 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -9,16 +9,17 @@ event-v2 foundation and segment codec are retained as local commits `ad83cad`,
 cross-segment verification were checkpointed at `3f0f52f` on October 29. Read-only
 filesystem discovery and referenced-blob verification followed at `31c69d0`.
 Read-only deterministic in-memory v2 index derivation followed at `a9cb4a9`.
-Read-only byte-image tail inspection followed at `09cb3cf`. This run adds one
-passing local section: filesystem tail inspection with retained-record and blob
-verification, segment-local boundaries and no filesystem repair.
+Read-only byte-image tail inspection followed at `09cb3cf` and filesystem tail
+inspection with retained-record/blob verification at `2e7944e`. This run adds one
+passing local section: permanent-fixture-seeded native fuzz validation of the v2
+canonical/frame readers and complete-run/tail agreement, with a bounded command.
 
 The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
-superseded. No push was attempted on November 3. This run started with a clean
-`main` at `09cb3cf`, eight commits ahead of cached `origin/main`; remote state was not
+superseded. No push was attempted on November 4. This run started with a clean
+`main` at `2e7944e`, nine commits ahead of cached `origin/main`; remote state was not
 refreshed during this local section. Later phases require earlier phases to be
 complete and pushed. No later phase has begun. SBUnix source/revision and its
 build/test support are still absent.
@@ -113,6 +114,53 @@ Missing, malformed, forged, stale or symlinked caches have no influence. Any
 verification error returns a zero index, never partially usable locations.
 It writes nothing and does not authenticate open state, supply a snapshot, publish
 a durable cache or rebuild signed state. V1 code and permanent fixtures are unchanged.
+
+## Checkpoint checks executed on 2026-11-04
+
+Current work date is November 4 in America/New_York (UTC-05:00). Environment remains
+Go 1.26.2 darwin/arm64 and Python 3.14.5. Read all required project documents and
+relevant event/storage/durability/sealing/transport ADRs. No applicable AGENTS.md or
+actual supplied SBUnix source/revision/target tooling was found. Independent C
+acceptance on the genuine SBUnix toolchain still blocks the v2 writer.
+
+Added four native fuzz targets: `FuzzDecodeCanonical`, `FuzzDecodeHeader`,
+`FuzzDecodeRecord` and `FuzzVerifyRunTail`. They seed directly from permanent
+independent bytes and include truncated/trailing frame inputs and complete,
+header-only and incomplete final run segments. The record target checks raw bytes
+and a separate CRC32C-refreshed candidate to reach canonical parsing/hash checks.
+Properties require exact accepted-byte re-encoding, bounded consumed lengths,
+unchanged inputs, classified zero-result errors, run/tail agreement and strict
+verification plus exact reconstruction of each retained prefix/location.
+`make fuzz-v2` defaults to 10 seconds per target and two workers; ordinary Go tests
+and race checks always execute its fixture seeds. See [storage format](storage-format.md).
+
+| Command/check | Result |
+|---|---|
+| `gofmt -w internal/eventv2/fuzz_test.go internal/segment/fuzz_test.go` | Completed; full formatting check passed |
+| `GOCACHE=/tmp/aegis-go-build-cache go test -count=1 -timeout=30s -coverprofile=/tmp/aegis-phase1a-fuzz-coverage.out ./internal/eventv2 ./internal/segment` | Passed; package statement coverage 83.7% and 93.6%, respectively; seed/unit coverage excludes mutation execution |
+| `go tool cover -func=/tmp/aegis-phase1a-fuzz-coverage.out` with that cache | `VerifyRun` and `InspectTail` 100.0%; `DecodeRecord` 95.5%, `DecodeHeader` 86.8%, `DecodeCanonical` 68.6% |
+| `GOCACHE=/tmp/aegis-go-build-cache make fuzz-v2 FUZZTIME=15s` | All four targets passed; two workers each; 4,306,535 reported executions, no failing corpus |
+| `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed all 9 Go packages, race detection, vet, formatting and 6 Python vector tests; unchanged packages reused cached results |
+| Local Markdown target existence check | Passed; 12 unique local targets across repository Markdown files |
+| Worktree known-secret-pattern scan | No findings in 104 tracked/nonignored files; limited private-key, AWS, GitHub and OpenAI token patterns |
+| `git diff --exit-code HEAD -- testdata internal/store internal/event internal/canonical internal/manifest internal/hashchain internal/verify` | Passed; frozen fixtures and v1 implementation unchanged |
+| `git diff --check` | Passed; staged diff rechecked before commit |
+
+The mutation execution counts were 1,116,542 (canonical), 1,157,784 (header),
+1,097,553 (record) and 934,656 (run/tail). These are bounded regression observations,
+not exhaustive proof or a throughput benchmark. No defect was found in this run;
+production Go code and all permanent fixtures are unchanged. No new dependency,
+filesystem writer, repair or kernel implementation was introduced.
+
+These are section checks, not the complete Phase 1A gate. Actual SBUnix source,
+revision and tooling remain absent, blocking independent C acceptance and the
+writer. Durable numbered segments/rotation, safe blob publication, synchronized
+append/recovery and partial-write/sync/response-loss tests, signed checkpoints,
+durable index publication and the full milestone gate remain unfinished. No
+genuine kernel/QEMU path is applicable without that source/support. History secret
+scanning and fresh remote-divergence checks remain final-gate work. No later phase,
+push, tag, release or deployment. Push only November 5 if the entire milestone
+passes; a missed gate needs revised dates and permits no alternate-date push.
 
 ## Checkpoint checks executed on 2026-11-03
 

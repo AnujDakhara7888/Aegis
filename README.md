@@ -51,6 +51,8 @@ From the repository root:
 
 ```sh
 make check
+# Optional bounded mutation fuzzing of the proposed v2 readers:
+make fuzz-v2 FUZZTIME=15s
 # Individual checks:
 go test ./...
 go test -race ./...
@@ -60,6 +62,10 @@ python3 -m unittest discover -s scripts -p 'test_*.py' -v
 
 If the default Go build cache is restricted, prefix `make check` with
 `GOCACHE=/tmp/aegis-go-build-cache`.
+
+The four v2 fuzz targets also run their permanent-fixture seeds during ordinary
+Go tests. See [storage format](docs/storage-format.md) for their properties and
+limits; a bounded fuzz pass does not complete the recorder or kernel gate.
 
 Python is used only for an independent format-vector check in this slice, not an
 SDK. No network services or credentials are needed.

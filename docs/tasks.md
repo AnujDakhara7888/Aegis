@@ -101,6 +101,11 @@
   retained complete record and referenced blob before reporting a boundary.
 - [x] Check permanent fixture byte cuts on disk, blob-reference completion,
   retained corruption, signed-state refusal and unchanged filesystem snapshots.
+- [x] Add permanent-fixture-seeded native fuzz targets for canonical, header and
+  record decoding plus complete-run/tail agreement, exact retained bytes,
+  classified zero-result failures and unchanged inputs; expose a bounded command.
+- [x] Execute bounded v2 mutation fuzzing and full seed/race/vector checks;
+  retain the independent C/toolchain writer prerequisite and unfinished gate.
 - [ ] Add synchronized v2 append/recovery and partial-write/sync/response-loss tests.
 - [ ] Add synchronized signed checkpoints and rebuildable v2 index.
 - [ ] Run the complete Phase 1A milestone gate and push only on 2026-11-05 if complete.
@@ -188,3 +193,20 @@ tooling remain absent, blocking independent C acceptance and the v2 writer. No
 later phase began; no push was made. Push only November 5 if the complete Phase 1A
 gate passes. Missing prerequisites do not permit a later-phase start or alternate
 push date; a missed gate requires revised dates.
+
+## Automation checkpoint evidence — 2026-11-04
+
+Phase 1A remains active and incomplete. Started clean on `main` at `2e7944e`, nine
+ahead of cached `origin/main`; no remote refresh. Added four permanent-fixture-seeded
+native fuzz targets and a configurable bounded `make fuzz-v2` command. They check
+strict decode/re-encoding, bounded frame consumption, unchanged inputs, zero results
+on failure and exact agreement of run verification with retained-tail inspection.
+Record mutation also refreshes CRC32C on a separate candidate to exercise deeper
+parsing. Exact checks, coverage and mutation counts are in
+[project state](project-state.md). Runtime code and permanent fixtures are unchanged.
+Actual SBUnix source/revision and target tooling remain absent, blocking independent
+C acceptance and the v2 writer. Durable rotation, blob publication, synchronized
+append/recovery and I/O fault tests, signed checkpoints, durable index publication
+and the full gate remain open. No later phase began; no push was made. November 5
+remains the sole possible Phase 1A push date if the entire milestone passes; a
+missed gate requires revised dates, with no alternate push or later-phase catch-up.

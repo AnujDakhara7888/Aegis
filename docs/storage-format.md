@@ -123,6 +123,42 @@ be rebuildable from segments, blobs, checkpoints, and manifests.
 
 ## Read-only v2 run verification (2026-10-29)
 
+### V2 reader fuzz validation (2026-11-04)
+
+`make fuzz-v2` runs four native Go fuzz targets for 10 seconds each with two
+workers per target. `FUZZTIME` and `FUZZPARALLEL` override those defaults; each
+target has a two-minute test timeout. For example:
+
+```sh
+GOCACHE=/tmp/aegis-go-build-cache make fuzz-v2 FUZZTIME=15s
+```
+
+The seeds read permanent canonical-v2 and segment-v2 bytes without regenerating
+fixtures. All seeds run under ordinary `go test`, including race detection.
+Mutation fuzzing exercises these properties:
+
+- Canonical decoding returns a valid event that reproduces exactly the input,
+  or an error with a zero event. Trailing bytes are not accepted.
+- Header and record decoders return bounded consumed lengths and reproduce exactly
+  that prefix, or a classified error with zero value/length. Inputs remain unchanged.
+  Records are checked both raw and with a refreshed CRC32C on a separate candidate
+  so mutations also reach canonical parsing and event-hash validation.
+- Complete-run verification agrees with tail inspection. Every reported retained
+  prefix strictly verifies and re-encodes to all retained bytes with exact local
+  record locations. An excluded suffix must be an incomplete record, and strict
+  verification must report truncation. Both APIs preserve input images and return
+  no partial results on error. The harness supplies at most three ordered images,
+  seeding populated, header-only and incomplete final segments from run fixtures.
+
+Bounded mutation runs are regression evidence, not exhaustive verification, an
+independent C implementation, filesystem fault injection, kernel acceptance or a
+durability/authentication claim. Any discovered failing corpus must be retained
+as regression evidence and investigated before a checkpoint passes. Native Go
+stores non-failing exploratory corpus entries in its local build cache; these do
+not replace permanent independent fixtures. The writer gate remains unchanged.
+
+### Complete-run contract
+
 The frame codec and `segment.VerifyRun` operate on supplied byte images. They do
 not enumerate files, trust an index, write, synchronize, repair, or verify blobs
 or signatures. The caller supplies the expected run ID and all images in numbered
