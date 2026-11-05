@@ -184,6 +184,14 @@ suffix can still be deleted without detection until the caller supplies a truste
 count/hash anchor. Blob checks, checkpoint validation, filesystem discovery and
 synchronized recovery remain separate unfinished requirements.
 
+The November 5 reader acceptance tests additionally exercise valid generated
+images at exactly each limit through filesystem verification, index derivation
+and tail inspection. They check a correctly linked next segment and segment-local
+index offsets, an incomplete final CRC within the limits, and rejection of both
+complete and incomplete over-limit data with no partial results or file changes.
+These stress tests supplement permanent independent fixtures. They do not
+implement writer rotation, synchronized recovery or independent C acceptance.
+
 [Permanent segment fixtures](../testdata/segment-v2/README.md) independently freeze
 header/record bytes and exercise both complete runs and standalone continuation
 frames. They do not establish filesystem durability or authenticity.

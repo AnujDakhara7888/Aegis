@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-04 (America/New_York).
+Updated: 2026-11-05 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -10,19 +10,22 @@ cross-segment verification were checkpointed at `3f0f52f` on October 29. Read-on
 filesystem discovery and referenced-blob verification followed at `31c69d0`.
 Read-only deterministic in-memory v2 index derivation followed at `a9cb4a9`.
 Read-only byte-image tail inspection followed at `09cb3cf` and filesystem tail
-inspection with retained-record/blob verification at `2e7944e`. This run adds one
-passing local section: permanent-fixture-seeded native fuzz validation of the v2
-canonical/frame readers and complete-run/tail agreement, with a bounded command.
+inspection with retained-record/blob verification at `2e7944e`. Permanent-fixture-
+seeded native reader fuzz validation followed at `01e0ba4`. This run adds one
+passing local acceptance section: exact byte/record segment-limit filesystem tests,
+including linked continuation, index locations and incomplete-tail handling.
 
 The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
-superseded. No push was attempted on November 4. This run started with a clean
-`main` at `2e7944e`, nine commits ahead of cached `origin/main`; remote state was not
-refreshed during this local section. Later phases require earlier phases to be
-complete and pushed. No later phase has begun. SBUnix source/revision and its
-build/test support are still absent.
+superseded. Today's gate is blocked; no push was attempted. This run started with
+a clean `main` at `01e0ba4`, ten commits ahead of `origin/main`. A successful
+`git fetch origin` confirmed ten ahead and zero behind before this checkpoint.
+Later phases require earlier phases to be complete and pushed. No later phase has
+begun. SBUnix source/revision and its build/test support are still absent.
+Revised gate dates are needed; the current schedule permits no alternate-date push
+or Phase 1B start while Phase 1A remains incomplete.
 
 ## Schedule revision — 2026-10-30
 
@@ -114,6 +117,59 @@ Missing, malformed, forged, stale or symlinked caches have no influence. Any
 verification error returns a zero index, never partially usable locations.
 It writes nothing and does not authenticate open state, supply a snapshot, publish
 a durable cache or rebuild signed state. V1 code and permanent fixtures are unchanged.
+
+## Phase 1A gate assessment and checkpoint — 2026-11-05
+
+**Gate blocked: Phase 1A is incomplete and must remain local.** Actual supplied
+SBUnix source/revision and target tooling are absent. Independent C fixture
+acceptance on that tooling remains a prerequisite for the v2 segment writer;
+host C or a simulated kernel is not a substitute. Durable numbered segments and
+rotation, safe blob publication, synchronized append/recovery with partial-write,
+sync-failure and response-loss tests, signed checkpoints and durable index
+publication/signed-state rebuilds are still unimplemented. Passing reader tests
+cannot satisfy those requirements. Revised gate dates are needed. No later phase,
+push, release, tag or deployment is authorized by this blocked assessment.
+
+Read all required project documents and relevant event/storage/durability/sealing/
+transport ADRs. No applicable AGENTS.md or supplied SBUnix source/tooling was found
+in the checkout. Environment: Go 1.26.2 darwin/arm64, Python 3.14.5. Work date is
+November 5 in America/New_York (UTC-05:00); normal Git dates are used.
+
+Added `TestReaderSegmentLimits` with generated valid stress images at exactly
+16 MiB and 10,000 records. Strict filesystem verification, index derivation and
+tail inspection agree on counts, terminal hashes and all segment-local locations.
+A correctly linked next segment continues recorder/source sequences and resets
+index offsets locally. Removing the last CRC byte returns strict truncation while
+inspection retains the preceding complete records. Complete valid over-limit data
+and extra incomplete bytes both fail with zero results in byte-image and filesystem
+APIs. Success/failure snapshots check unchanged filesystem state. Generated stress
+images supplement the permanent independent fixtures; they are not C acceptance,
+writer rotation, recovery, fault injection or durability evidence.
+
+| Command/check | Result |
+|---|---|
+| `gofmt -w internal/verifyv2/limits_test.go`; `GOCACHE=/tmp/aegis-go-build-cache make fmt-check vet vectors` | Passed formatting, vet and all 6 independent Python/vector tests |
+| `GOCACHE=/tmp/aegis-go-build-cache go test -count=1 -timeout=2m -run TestReaderSegmentLimits -v ./internal/verifyv2` | Passed both exact limits and all four over-limit complete/incomplete subcases |
+| `GOCACHE=/tmp/aegis-go-build-cache go test -count=1 -timeout=2m -coverprofile=/tmp/aegis-phase1a-gate-coverage.out ./...` | All 9 packages passed uncached; changed-package `verifyv2` statement coverage 91.8% |
+| `GOCACHE=/tmp/aegis-go-build-cache go test -count=1 -race -timeout=2m ./...` | All 9 packages passed uncached with race detection, including filesystem integration and v1 I/O fault tests |
+| `go tool cover -func=/tmp/aegis-phase1a-gate-coverage.out` with that cache | `Verify`, `verifyReport`, `BuildIndex`, filesystem `InspectTail`, byte-image `VerifyRun`/`InspectTail` 100.0% |
+| `GOCACHE=/tmp/aegis-go-build-cache make fuzz-v2 FUZZTIME=10s` | All four targets passed with two workers; 2,667,060 reported executions, no failing corpus |
+| Worktree/reachable-history secret-pattern audit | No findings in 105 tracked/nonignored files and 200 unique reachable historical blobs across 14 commits before this checkpoint; scope below |
+| Local Markdown target existence audit | Passed; 12 unique local targets, rechecked after documentation edits |
+| `git diff --exit-code HEAD -- testdata internal/store internal/event internal/canonical internal/manifest internal/hashchain internal/verify` | Passed; permanent fixtures and v1 implementation unchanged |
+| `git fetch origin`; `git rev-list --left-right --count main...origin/main` | Fetch succeeded after sandbox DNS restriction; 10 ahead, 0 behind before this local checkpoint |
+| `git diff --check` | Passed; staged diff rechecked before commit |
+
+Fuzz counts: canonical 827,191; header 749,476; record 617,423; run/tail 472,970.
+These are bounded regression observations, not exhaustive proof or benchmarks.
+Secret scans inspect private-key headers, AWS access IDs, GitHub/OpenAI token
+shapes and credential-bearing HTTP URLs without printing matched bytes; they are
+limited known-pattern scans, not an exhaustive credential detector. Historical
+scan covers every unique blob reachable from all current refs. No new dependency
+or production Go change was introduced. A genuine C/QEMU/kernel end-to-end path
+cannot run without the missing source/support; v2 writer/recovery/checkpoint
+integration tests cannot pass until those implementations exist. The milestone
+gate therefore remains incomplete despite all executable checks above passing.
 
 ## Checkpoint checks executed on 2026-11-04
 

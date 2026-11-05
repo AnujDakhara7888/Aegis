@@ -50,3 +50,14 @@ Future replay defaults: pure operations may reexecute; reads and model calls use
 recorded results; reversible writes simulate; irreversible writes never repeat
 automatically. Approvals are branch-scoped. A live writing fork requires explicit
 intent, fresh idempotency key, valid capability, required approval and new lineage.
+
+## Phase 1A gate status — 2026-11-05
+
+The November 5 gate is blocked and incomplete. Supplied SBUnix source/revision and
+target tooling are absent, preventing independent C acceptance required before
+the v2 writer. Durable segmented writing/rotation, blob publication, synchronized
+recovery and I/O fault tests, signed checkpoints and durable index publication
+are unfinished. Reader acceptance checks pass but do not complete this gate.
+Keep checkpoints local, do not begin Phase 1B, and obtain revised gate dates.
+No alternate-date push is permitted by the current schedule. Exact evidence is
+recorded in [project state](project-state.md).

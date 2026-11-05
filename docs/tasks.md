@@ -106,6 +106,9 @@
   classified zero-result failures and unchanged inputs; expose a bounded command.
 - [x] Execute bounded v2 mutation fuzzing and full seed/race/vector checks;
   retain the independent C/toolchain writer prerequisite and unfinished gate.
+- [x] Verify exact 16 MiB/10,000-record reader limits through filesystem verification,
+  index derivation and tail inspection; check linked continuation, local offsets,
+  incomplete last CRC, and complete/incomplete over-limit rejection without writes.
 - [ ] Add synchronized v2 append/recovery and partial-write/sync/response-loss tests.
 - [ ] Add synchronized signed checkpoints and rebuildable v2 index.
 - [ ] Run the complete Phase 1A milestone gate and push only on 2026-11-05 if complete.
@@ -210,3 +213,22 @@ append/recovery and I/O fault tests, signed checkpoints, durable index publicati
 and the full gate remain open. No later phase began; no push was made. November 5
 remains the sole possible Phase 1A push date if the entire milestone passes; a
 missed gate requires revised dates, with no alternate push or later-phase catch-up.
+
+## Phase 1A gate assessment — 2026-11-05
+
+**Blocked and incomplete; no push. Revised gate dates are needed.** Started clean
+on `main` at `01e0ba4`; successful remote fetch confirmed ten ahead, zero behind
+before this checkpoint. Actual supplied SBUnix source/revision and target tooling
+are still absent, blocking independent C acceptance and the v2 writer. Durable
+segments/rotation, safe blob publication, synchronized append/recovery with I/O
+fault tests, signed checkpoints and durable index publication remain unchecked.
+No Phase 1B or later work may begin until Phase 1A is genuinely complete and pushed.
+
+Added exact segment-limit reader integration tests using generated valid stress
+images; permanent independent fixtures and all production/v1 code are unchanged.
+All nine Go packages passed uncached tests and race detection; formatting, vet,
+six Python/vector tests and all four bounded fuzz targets passed. Changed-package
+coverage is 91.8%. Limited worktree/reachable-history secret-pattern scans, local
+documentation links and diff checks passed. Exact evidence and scan limitations
+are in [project state](project-state.md). Missing C/QEMU source/support and missing
+v2 durability implementations prevent completion of the full milestone gate.
