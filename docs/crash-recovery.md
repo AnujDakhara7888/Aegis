@@ -47,7 +47,12 @@ open segment. A complete record with an invalid checksum, schema, event hash,
 predecessor, run binding, or sequence is preserved and reported as corruption.
 
 Signed checkpoints are atomically published after their covered segment state is
-synchronized. Recovery must classify side-effect operations as safe retry,
+synchronized. Signing must precede publication of the complete checkpoint envelope;
+file and checkpoint-directory synchronization precede its acknowledgement. See the
+proposed [checkpoint contract](v2-checkpoint-contract.md) for exact prefix boundaries,
+uncertain-publication retries, retained valid suffixes and trusted-receipt rollback
+bounds. This is design work; signed-state verification and repair remain absent.
+Recovery must classify side-effect operations as safe retry,
 reconciliation required, compensation/human intervention, or permanent failure;
 it must never blindly repeat an unknown irreversible dispatch.
 

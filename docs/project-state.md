@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-05 (America/New_York).
+Updated: 2026-11-06 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -11,21 +11,71 @@ filesystem discovery and referenced-blob verification followed at `31c69d0`.
 Read-only deterministic in-memory v2 index derivation followed at `a9cb4a9`.
 Read-only byte-image tail inspection followed at `09cb3cf` and filesystem tail
 inspection with retained-record/blob verification at `2e7944e`. Permanent-fixture-
-seeded native reader fuzz validation followed at `01e0ba4`. This run adds one
-passing local acceptance section: exact byte/record segment-limit filesystem tests,
-including linked continuation, index locations and incomplete-tail handling.
+seeded native reader fuzz validation followed at `01e0ba4`. Exact byte/record
+segment-limit filesystem tests followed at `215fc15`. This run resolves one
+source-independent design section: proposed signed checkpoint publication,
+prefix boundaries, uncertain retries and recovery/rollback bounds. No checkpoint
+implementation or canonical checkpoint bytes are accepted by this design change.
 
 The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
-superseded. Today's gate is blocked; no push was attempted. This run started with
-a clean `main` at `01e0ba4`, ten commits ahead of `origin/main`. A successful
-`git fetch origin` confirmed ten ahead and zero behind before this checkpoint.
+superseded. The November 5 gate was missed; no push was attempted. This run
+started with a clean `main` at `215fc15`, eleven commits ahead and zero behind
+cached `origin/main`. Remote state was not refreshed today; the last successful
+fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
 begun. SBUnix source/revision and its build/test support are still absent.
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
+
+## Missed-gate follow-through — 2026-11-06
+
+The calendar window is Phase 1B, but its complete-and-pushed Phase 1A prerequisite
+is absent. Work therefore remains in Phase 1A. Re-read all required project docs
+and relevant event/storage/durability/sealing/transport ADRs. No applicable
+AGENTS.md, submodule, supplied SBUnix source/revision, target C toolchain or QEMU
+build/test support was found in the checkout or adjacent source/build inventory.
+The host's installed tools are not a substitute for genuine target acceptance.
+
+Added the proposed [v2 checkpoint contract](v2-checkpoint-contract.md) and corrected
+ADR 0007's contradictory publish-then-sign ordering. Covered history must be
+synchronized before signing; the complete signed envelope must be synchronized
+and atomically published before directory sync and acknowledgement. The contract
+defines logical signed scope, exact segment-local prefix boundaries, immutable
+count-based identity, lost-response retries, uncertain publication, preservation
+of complete valid suffixes and the need for a separately trusted receipt to detect
+rollback. A failure-boundary matrix records the future fault-test obligations.
+Storage and recovery specifications now link to the same contract.
+
+This is a documentation-only section. No runtime code, permanent fixture or frozen
+format changed, and no implementation tests were added for unimplemented behavior.
+Exact canonical checkpoint/envelope/blob-set bytes, independent fixture acceptance,
+publisher, expected-key reader, recovery and fault tests remain unfinished.
+Existing filesystem APIs still reject every signed-state marker. ADR 0007 remains
+proposed; the source/toolchain writer gate is unchanged.
+
+| Command/check | Result |
+|---|---|
+| `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed formatting, all 9 Go packages, race detection, vet and 6 Python/vector tests; 8 Go packages reused cached results, `verifyv2` executed in both normal/race runs |
+| Local Markdown target existence audit | Passed; 13 unique targets, rechecked after documentation edits |
+| Limited worktree known-secret-pattern audit | No findings in 106 tracked/nonignored files; private-key headers, AWS access IDs, GitHub/OpenAI token shapes and credential-bearing HTTP URLs only |
+| `git diff --exit-code HEAD -- testdata internal scripts Makefile go.mod` | Passed; all runtime code, test code, fixtures and build/dependency files unchanged |
+| `git diff --check`; staged whitespace check | Passed |
+
+Environment: Go 1.26.2 darwin/arm64, Python 3.14.5. No changed Go package exists,
+so changed-package coverage is not applicable. No mutation fuzzing, history secret
+scan, fresh remote-divergence check or unavailable C/kernel/QEMU check was claimed
+for this documentation section. These checks do not complete the milestone gate.
+
+**Phase 1A remains blocked and incomplete.** Supplied SBUnix source/revision and
+target tooling are required for independent C acceptance before the v2 writer.
+Durable segments/rotation, safe blob publication, synchronized append/recovery and
+I/O fault tests, signed checkpoints and durable signed-state index publication
+remain unimplemented. Keep this checkpoint local. Revised gate dates are needed;
+no alternate-date push or Phase 1B/later work is authorized. No push, tag, release
+or deployment was attempted.
 
 ## Schedule revision — 2026-10-30
 

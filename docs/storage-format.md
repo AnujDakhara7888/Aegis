@@ -114,6 +114,13 @@ would be reached first; rotation happens before writing a record that would exce
 either limit. CRC32C uses the Castagnoli polynomial. Checksums are framing and
 accidental-corruption detectors, not authentication.
 
+The proposed [checkpoint publication and recovery contract](v2-checkpoint-contract.md)
+requires synchronization of covered history before signing and publication of a
+complete signed envelope before checkpoint acknowledgement. It defines exact
+logical prefix boundaries, immutable retry identity, uncertain-publication handling
+and trusted-receipt rollback bounds. Canonical checkpoint bytes and independent
+fixtures remain unfinished; no signed-state reader or writer is implemented.
+
 The durability contract distinguishes application acceptance, userspace buffering,
 OS write completion, file/directory synchronization, and inclusion in a signed
 checkpoint. The implementation may claim only the strongest completed stage.

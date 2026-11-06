@@ -15,10 +15,15 @@ versioned run-bound header. Each bounded record contains a length, canonical eve
 v2 bytes, event hash, and CRC32C checksum. Only an incomplete final record in the
 last open segment may be truncated. Complete invalid records fail closed.
 
-Payloads remain content addressed. Checkpoints are written and synchronized to a
-temporary file, atomically renamed, followed by directory synchronization, then
-signed. Any query index is disposable and rebuildable entirely from segments and
-blobs.
+Payloads remain content addressed. Synchronize the covered segments, blobs and
+required directory entries before constructing and signing a checkpoint. Write
+the complete signed envelope to a private temporary file, synchronize it,
+atomically publish it without replacing conflicting state, synchronize the
+checkpoint directory, then acknowledge. Never publish an unsigned checkpoint.
+Any query index is disposable and rebuildable entirely from verified authority.
+The proposed [checkpoint publication and recovery contract](../v2-checkpoint-contract.md)
+defines prefix boundaries, immutable retries, uncertain failures and rollback
+limits. Exact canonical bytes, fixtures and implementation are still required.
 
 ## Consequences
 

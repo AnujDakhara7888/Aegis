@@ -110,6 +110,9 @@
   index derivation and tail inspection; check linked continuation, local offsets,
   incomplete last CRC, and complete/incomplete over-limit rejection without writes.
 - [ ] Add synchronized v2 append/recovery and partial-write/sync/response-loss tests.
+- [x] Specify proposed checkpoint publication order, logical prefix boundaries,
+  immutable retry identity, failure obligations and trusted-receipt rollback bounds;
+  leave exact canonical bytes, independent fixtures and implementation unaccepted.
 - [ ] Add synchronized signed checkpoints and rebuildable v2 index.
 - [ ] Run the complete Phase 1A milestone gate and push only on 2026-11-05 if complete.
 - [ ] Decide the disposable SQLite driver and dependency policy.
@@ -232,3 +235,23 @@ coverage is 91.8%. Limited worktree/reachable-history secret-pattern scans, loca
 documentation links and diff checks passed. Exact evidence and scan limitations
 are in [project state](project-state.md). Missing C/QEMU source/support and missing
 v2 durability implementations prevent completion of the full milestone gate.
+
+## Missed-gate follow-through — 2026-11-06
+
+Phase 1A remains the earliest incomplete phase; November 5 was missed. Started
+clean on `main` at `215fc15`, eleven ahead and zero behind cached `origin/main`;
+no remote refresh. No actual supplied SBUnix source/revision or target build/test
+support was found. Independent C acceptance still blocks the v2 writer. Revised
+gate dates are needed; Phase 1B cannot start and no alternate-date push is allowed.
+
+Completed one documentation section: the proposed
+[checkpoint publication/recovery contract](v2-checkpoint-contract.md), correcting
+ADR 0007's publication-before-signing contradiction and defining prefix boundaries,
+immutable retries, uncertain failures, recovery bounds and rollback limits.
+Canonical signing bytes, fixtures and all checkpoint implementations/fault tests
+remain open. No runtime, tests or permanent fixture changed; no new test is claimed
+for this unimplemented design. The full existing Go/race/vet/format and six Python
+checks passed, along with 13 unique local documentation targets, a limited
+106-file known-secret-pattern audit and unchanged-code/diff checks. Exact evidence
+is in [project state](project-state.md). Keep the checkpoint local; no later phase,
+push, release, tag or deployment.
