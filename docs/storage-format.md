@@ -185,8 +185,11 @@ prior context.
 
 All segments retain the 16 MiB and 10,000-record bounds. An incomplete nonterminal
 segment is corruption; an incomplete final segment returns `ErrTruncated`. A
-complete invalid record always returns `ErrCorrupt`. No partial verified result
-is returned on error, and neither function performs recovery. A valid terminal
+complete invalid record always returns `ErrCorrupt`. Strict complete-run verification
+checks retained global history before classifying an incomplete final record: a
+partial suffix cannot hide a complete invalid parent, duplicate ID or source
+sequence. Standalone segment verification lacks that whole-run context.
+No partial verified result is returned on error, and neither function performs recovery. A valid terminal
 suffix can still be deleted without detection until the caller supplies a trusted
 count/hash anchor. Blob checks, checkpoint validation, filesystem discovery and
 synchronized recovery remain separate unfinished requirements.

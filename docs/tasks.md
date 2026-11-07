@@ -109,6 +109,9 @@
 - [x] Verify exact 16 MiB/10,000-record reader limits through filesystem verification,
   index derivation and tail inspection; check linked continuation, local offsets,
   incomplete last CRC, and complete/incomplete over-limit rejection without writes.
+- [x] Check filesystem logical history across every linked-fixture partition with
+  fresh hashes/checksums, forged caches and partial suffixes; correct strict run
+  verification so complete retained corruption takes precedence over truncation.
 - [ ] Add synchronized v2 append/recovery and partial-write/sync/response-loss tests.
 - [x] Specify proposed checkpoint publication order, logical prefix boundaries,
   immutable retry identity, failure obligations and trusted-receipt rollback bounds;
@@ -255,3 +258,22 @@ checks passed, along with 13 unique local documentation targets, a limited
 106-file known-secret-pattern audit and unchanged-code/diff checks. Exact evidence
 is in [project state](project-state.md). Keep the checkpoint local; no later phase,
 push, release, tag or deployment.
+
+## Missed-gate reader correction — 2026-11-07
+
+Stayed within incomplete, unpushed Phase 1A; November 7 is in the Phase 1B calendar
+window but its prerequisite is absent. Started clean at `9f97680`, twelve ahead and
+zero behind cached origin/main; no remote refresh. Actual supplied SBUnix source,
+revision and tooling remain absent. Revised gate dates are needed; no alternate
+push or later-phase start is authorized.
+
+Added 88 filesystem history cases across all four partitions of the three linked
+fixture events, plus three direct byte-image regressions. Nineteen initial failures
+exposed complete global-history corruption being classified as final truncation.
+Strict run verification now checks the retained prefix before that classification.
+All Go/race/vet/format checks and six Python/vector tests passed; changed-package
+coverage is 93.7% (segment) and 91.8% (verifyv2). A bounded run/tail fuzz pass reported
+331,091 executions without a failing corpus. Exact evidence and limitations are in
+[project state](project-state.md). V1 code and permanent fixtures are unchanged.
+Writer, recovery, checkpoints and durable index acceptance remain unchecked. Keep
+this checkpoint local; no later phase, push, tag, release or deployment.

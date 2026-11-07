@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-06 (America/New_York).
+Updated: 2026-11-07 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -12,23 +12,67 @@ Read-only deterministic in-memory v2 index derivation followed at `a9cb4a9`.
 Read-only byte-image tail inspection followed at `09cb3cf` and filesystem tail
 inspection with retained-record/blob verification at `2e7944e`. Permanent-fixture-
 seeded native reader fuzz validation followed at `01e0ba4`. Exact byte/record
-segment-limit filesystem tests followed at `215fc15`. This run resolves one
-source-independent design section: proposed signed checkpoint publication,
-prefix boundaries, uncertain retries and recovery/rollback bounds. No checkpoint
-implementation or canonical checkpoint bytes are accepted by this design change.
+segment-limit filesystem tests followed at `215fc15`. Proposed checkpoint
+publication/recovery contracts followed at `9f97680`. This run fixes strict v2
+verification misclassifying complete invalid history beside a partial suffix,
+with filesystem acceptance across every partition of the linked fixture history.
 
 The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
 superseded. The November 5 gate was missed; no push was attempted. This run
-started with a clean `main` at `215fc15`, eleven commits ahead and zero behind
+started with a clean `main` at `9f97680`, twelve commits ahead and zero behind
 cached `origin/main`. Remote state was not refreshed today; the last successful
 fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
 begun. SBUnix source/revision and its build/test support are still absent.
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
+
+## Missed-gate reader correction — 2026-11-07
+
+The calendar window is Phase 1B; incomplete, unpushed Phase 1A remains the only
+permitted work. Re-read memory, all required project docs and relevant ADRs.
+No applicable AGENTS.md, submodule or genuine supplied SBUnix source/revision and
+target build/test support was found in the checkout/adjacent build inventory.
+Independent C acceptance still blocks the v2 writer. Revised gate dates are needed.
+
+New filesystem acceptance tests exposed 19 cases where strict verification returned
+`ErrTruncated` before checking complete retained records for global parent, ID or
+source-history corruption. `segment.VerifyRun` now inspects the retained prefix
+before classifying a final truncation. Complete invalid history returns `ErrCorrupt`
+with no partial result; a valid prefix with a partial tail still returns
+`ErrTruncated`. The bounded recheck uses the complete prefix, so it does not recurse
+on the truncated image. Standalone segment verification keeps its contextual limits.
+Neither path repairs files or authenticates an open terminal state.
+
+Tests use the linked permanent fixture's three events across all four segment
+partitions: four controls reproduce its exact logical events/hashes, 72 invalid
+cases recompute all event hashes/checksums and add a forged empty cache with or
+without a partial suffix, and 12 controls distinguish source enum/instance/lifetime.
+All failure cases exercise filesystem Verify, BuildIndex and InspectTail, require
+zero results and compare unchanged filesystem snapshots. Three direct byte-image
+regressions check corruption precedence and unchanged images. Generated layouts
+supplement the permanent independent bytes; no frozen fixture or v1 code changed.
+
+| Command/check | Result |
+|---|---|
+| Focused `go test -count=1 -timeout=30s -run TestHistory ./internal/verifyv2` with the cache below | All 88 filesystem cases passed after the fix; 19 cases reproduced the defect before it |
+| `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed formatting, all 9 Go packages, race detection, vet and 6 Python/vector tests; unchanged packages cached |
+| `GOCACHE=/tmp/aegis-go-build-cache go test -count=1 -timeout=30s -coverprofile=/tmp/aegis-20261107-coverage.out ./internal/segment ./internal/verifyv2` | Passed; statement coverage 93.7% / 91.8%; VerifyRun, byte-image/filesystem InspectTail, Verify and BuildIndex 100% |
+| `GOCACHE=/tmp/aegis-go-build-cache go test -run='^$' -fuzz='^FuzzVerifyRunTail$' -fuzztime=15s -parallel=2 -timeout=2m ./internal/segment` | Passed; 331,091 reported executions, no failing corpus; bounded observation, not exhaustive proof or a benchmark |
+| Local Markdown target existence audit | Passed; 13 unique local targets |
+| Limited worktree known-secret-pattern audit | No findings in 107 tracked/nonignored files; private-key headers, AWS access IDs, GitHub/OpenAI token shapes and credential-bearing HTTP URLs only |
+| Frozen-fixture/v1 diff and staged/unstaged whitespace checks | Passed; permanent fixtures and v1 implementation unchanged |
+
+Environment remains Go 1.26.2 darwin/arm64 and Python 3.14.5. The secret scan is
+limited to known patterns, not exhaustive detection. No history scan, remote
+refresh or unavailable C/kernel/QEMU test is claimed for this section.
+These passing reader checks do not complete Phase 1A. Durable segments/rotation,
+blob publication, synchronized append/recovery with I/O fault tests, signed
+checkpoints and durable signed-state index publication remain unfinished.
+No later phase, push, tag, release or deployment. Keep the checkpoint local.
 
 ## Missed-gate follow-through — 2026-11-06
 

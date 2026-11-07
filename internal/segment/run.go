@@ -37,6 +37,15 @@ func VerifyRun(runID string, images [][]byte) ([]VerifiedSegment, error) {
 			if index < len(images)-1 && errors.Is(err, ErrTruncated) {
 				return nil, fmt.Errorf("%w: nonterminal segment %d is incomplete", ErrCorrupt, index+1)
 			}
+			if errors.Is(err, ErrTruncated) {
+				// A partial suffix must not hide a complete invalid parent, ID or
+				// source sequence in this segment. Inspection rechecks the complete
+				// retained prefix; its VerifyRun call has no incomplete record, so
+				// this does not recurse on the same truncated image.
+				if _, prefixErr := InspectTail(runID, images); errors.Is(prefixErr, ErrCorrupt) {
+					return nil, prefixErr
+				}
+			}
 			return nil, fmt.Errorf("segment %d: %w", index+1, err)
 		}
 		if uint64(header.SegmentNumber) != uint64(index)+1 || header.RunID != runID {

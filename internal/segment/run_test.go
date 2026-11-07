@@ -258,3 +258,30 @@ func TestEverySegmentTruncationBoundary(t *testing.T) {
 		}
 	}
 }
+
+func TestVerifyRunCorruptionPrecedesTruncatedTail(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		change func([]eventv2.Event)
+	}{
+		{"missing parent", func(e []eventv2.Event) { e[2].ParentEventID = pointer("missing") }},
+		{"duplicate ID", func(e []eventv2.Event) { e[2].EventID = e[1].EventID }},
+		{"source gap", func(e []eventv2.Event) { e[2].SourceSequence = 3 }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			events := runEvents()
+			test.change(events)
+			images := runImages(t, events)
+			images[2] = append(images[2], 0, 0, 0)
+			before := cloneImages(images)
+			if result, err := VerifyRun("run-1", images); !errors.Is(err, ErrCorrupt) || result != nil {
+				t.Fatalf("complete corruption hidden by partial suffix: %v", err)
+			}
+			for index := range images {
+				if !bytes.Equal(images[index], before[index]) {
+					t.Fatal("verification changed corrupt input")
+				}
+			}
+		})
+	}
+}
