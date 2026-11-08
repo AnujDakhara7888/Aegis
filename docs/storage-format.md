@@ -234,6 +234,14 @@ are verified once, but conflicting sizes for one digest are corruption. A presen
 empty payload requires its empty blob; an absent payload requires no blob. Orphan
 blobs are ignored. Blob publication and synchronization are still unimplemented.
 
+The November 8 reader acceptance tests exercise six distinct binary blobs across
+one, four and eight segments, including empty/absent/shared references, 32 KiB
+boundaries and the 1 MiB payload limit. Every referenced blob remains mandatory
+beside an incomplete final record. Missing, same-size changed, short and long
+blobs fail without partial results or file changes; caches and orphan blobs do
+not affect verification. These generated stress tests supplement independent
+fixtures and establish no writer, publication, synchronization or recovery claim.
+
 The configured `runDir` is trusted. Segment files must not be symlinks. For
 referenced blobs, the `blobs` and `sha256` path components and the blob files must
 not be symlinks; directories and special files cannot substitute for regular files.

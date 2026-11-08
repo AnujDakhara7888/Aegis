@@ -112,6 +112,9 @@
 - [x] Check filesystem logical history across every linked-fixture partition with
   fresh hashes/checksums, forged caches and partial suffixes; correct strict run
   verification so complete retained corruption takes precedence over truncation.
+- [x] Check multiple distinct/shared binary blobs through one-, four- and eight-
+  segment readers at 32 KiB boundaries and the 1 MiB payload limit; reject each
+  damaged retained blob even beside a partial final record, without file changes.
 - [ ] Add synchronized v2 append/recovery and partial-write/sync/response-loss tests.
 - [x] Specify proposed checkpoint publication order, logical prefix boundaries,
   immutable retry identity, failure obligations and trusted-receipt rollback bounds;
@@ -277,3 +280,23 @@ coverage is 93.7% (segment) and 91.8% (verifyv2). A bounded run/tail fuzz pass r
 [project state](project-state.md). V1 code and permanent fixtures are unchanged.
 Writer, recovery, checkpoints and durable index acceptance remain unchecked. Keep
 this checkpoint local; no later phase, push, tag, release or deployment.
+
+## Missed-gate multi-blob acceptance — 2026-11-08
+
+Stayed within incomplete, unpushed Phase 1A. Started clean at `73ad7dd`, thirteen
+ahead and zero behind cached origin/main; no remote refresh. Actual supplied
+SBUnix source/revision and target tooling remain absent, blocking independent C
+acceptance before the writer. November 5 was missed; revised gate dates are needed.
+No alternate-date push or Phase 1B start is authorized.
+
+Added multi-blob reader acceptance across one, four and eight segments: eight
+events, six distinct blobs, absent/empty/shared references, binary payloads around
+32 KiB and at the 1 MiB maximum, forged caches, ignored orphans and partial tails.
+All 66 damaged-blob cases fail with zero results and unchanged files, including
+retained-blob failures beside partial final records. No defect was found. Generated
+stress inputs supplement permanent independent fixtures; production/v1 code and
+all fixtures are unchanged. All Go/race/vet/format checks and six Python/vector
+tests passed; changed-package coverage remains 91.8%. Exact evidence and limits
+are in [project state](project-state.md). Writer/recovery/checkpoint/durable-index
+acceptance remains unchecked. Keep the checkpoint local; no push, tag, release,
+deployment or later phase.

@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-07 (America/New_York).
+Updated: 2026-11-08 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -13,22 +13,67 @@ Read-only byte-image tail inspection followed at `09cb3cf` and filesystem tail
 inspection with retained-record/blob verification at `2e7944e`. Permanent-fixture-
 seeded native reader fuzz validation followed at `01e0ba4`. Exact byte/record
 segment-limit filesystem tests followed at `215fc15`. Proposed checkpoint
-publication/recovery contracts followed at `9f97680`. This run fixes strict v2
-verification misclassifying complete invalid history beside a partial suffix,
-with filesystem acceptance across every partition of the linked fixture history.
+publication/recovery contracts followed at `9f97680`. Strict retained-history
+corruption classification and partition acceptance followed at `73ad7dd`.
+This run adds multi-blob reader acceptance at binary streaming-size boundaries
+and the maximum payload size, including corruption beside an incomplete tail.
 
 The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
 superseded. The November 5 gate was missed; no push was attempted. This run
-started with a clean `main` at `9f97680`, twelve commits ahead and zero behind
+started with a clean `main` at `73ad7dd`, thirteen commits ahead and zero behind
 cached `origin/main`. Remote state was not refreshed today; the last successful
 fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
 begun. SBUnix source/revision and its build/test support are still absent.
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
+
+## Missed-gate multi-blob reader acceptance — 2026-11-08
+
+The calendar window is Phase 1B, but incomplete, unpushed Phase 1A remains the only
+permitted work. Re-read memory, the seven required project documents and relevant
+durability/event/storage/sealing/transport ADRs. No applicable AGENTS.md, submodule
+or actual supplied SBUnix source/revision and target build/test support was found
+in the checkout/adjacent source-build inventory. Independent C acceptance still
+blocks the v2 writer. Revised gate dates are needed; no alternate-date push or
+later-phase start is authorized.
+
+Added `TestReferencedBlobSetBoundaries`: eight events reference absent, empty,
+one-byte, 32 KiB-minus-one, 32 KiB, 32 KiB-plus-one and 1 MiB binary payloads,
+including a repeated maximum-sized reference. One-, four- and eight-segment layouts
+must yield eight events, six distinct referenced blobs, exact index locations and
+matching strict/tail reports. A forged cache and unreferenced blob cannot alter
+the results. A three-byte incomplete final record preserves every complete
+reference and the exact retained boundary.
+
+For each distinct blob, missing, same-size changed, short and long variants are
+rejected (same-size changes/shortening do not apply to empty bytes). All 66 damaged
+blob cases require zero results from Verify, BuildIndex and InspectTail on complete
+segments, then zero inspection beside a partial final record: 264 failing API calls.
+Snapshots require unchanged names, modes, link targets and contents on success and
+failure. No defect was found. These generated stress inputs supplement permanent
+independent fixtures; they do not test safe publication, synchronization or recovery.
+Production code, v1 behavior and all permanent fixtures remain unchanged.
+
+| Command/check | Result |
+|---|---|
+| `gofmt -w internal/verifyv2/blobs_test.go`; focused `GOCACHE=/tmp/aegis-go-build-cache go test -count=1 -timeout=30s -run TestReferencedBlobSetBoundaries -v ./internal/verifyv2` | Passed all 3 layouts and 66 damaged-blob cases |
+| `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed formatting, all 9 Go packages, race detection, vet and 6 Python/vector tests; 8 unchanged Go packages cached |
+| `GOCACHE=/tmp/aegis-go-build-cache go test -count=1 -timeout=30s -coverprofile=/tmp/aegis-20261108-coverage.out ./internal/verifyv2` | Passed uncached; statement coverage 91.8%; Verify, BuildIndex, InspectTail, verifyReport and verifyBlobs 100% |
+| Local Markdown target existence audit | Passed; 13 unique local targets |
+| Limited worktree known-secret-pattern audit | No findings in 108 tracked/nonignored files; private-key headers, AWS access IDs, GitHub/OpenAI token shapes and credential-bearing HTTP URLs only |
+| Frozen-fixture/v1 diff and whitespace checks | Passed; all permanent fixtures and production Go unchanged |
+
+Environment remains Go 1.26.2 darwin/arm64 and Python 3.14.5. The known-pattern
+secret audit is limited, not exhaustive detection. No mutation fuzzing, history
+scan, fresh remote check or unavailable C/kernel/QEMU
+execution is claimed for this test-only section. Phase 1A remains incomplete:
+durable segments/rotation, safe blob publication, synchronized append/recovery and
+I/O fault tests, signed checkpoints and durable signed-state index publication
+remain unfinished. Keep the checkpoint local; no push, tag, release or deployment.
 
 ## Missed-gate reader correction — 2026-11-07
 
