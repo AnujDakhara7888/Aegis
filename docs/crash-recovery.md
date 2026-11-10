@@ -46,6 +46,11 @@ classification. Recovery may truncate only an incomplete final record in the las
 open segment. A complete record with an invalid checksum, schema, event hash,
 predecessor, run binding, or sequence is preserved and reported as corruption.
 
+The proposed [append, blob and rotation contract](v2-append-contract.md) defines
+uncertain publication, complete unacknowledged frames and reuse of a valid empty
+rotated segment. Its failure matrix remains a future writer-test obligation;
+current readers do not establish synchronization or authorize repair.
+
 Signed checkpoints are atomically published after their covered segment state is
 synchronized. Signing must precede publication of the complete checkpoint envelope;
 file and checkpoint-directory synchronization precede its acknowledgement. See the

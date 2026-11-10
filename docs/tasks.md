@@ -92,6 +92,9 @@
   corrupt/truncated/signed-state failures without partial indexes, changed blobs
   despite valid caches, and the cached-terminal-hash suffix-deletion limitation.
 - [ ] Add durable numbered file rotation and safe v2 content-addressed blobs.
+- [x] Specify proposed append retry identity, exact rotation preflight, blob/header
+  publication order and uncertain-I/O obligations; leave API/host primitives and
+  writer/recovery fault tests unfinished, without waiving independent C acceptance.
 - [x] Inspect incomplete final record byte images without mutation, verify the
   retained run prefix, and report segment-local boundaries; refuse partial
   headers, complete corruption, nonterminal truncation and exceeded limits.
@@ -300,3 +303,24 @@ tests passed; changed-package coverage remains 91.8%. Exact evidence and limits
 are in [project state](project-state.md). Writer/recovery/checkpoint/durable-index
 acceptance remains unchecked. Keep the checkpoint local; no push, tag, release,
 deployment or later phase.
+
+## Missed-gate append and rotation contract — 2026-11-09
+
+Stayed within incomplete, unpushed Phase 1A. Started clean at `f572e25`, fourteen
+ahead and zero behind cached origin/main; no remote refresh. Actual supplied
+SBUnix source/revision and target tooling remain absent, blocking independent C
+acceptance before the writer. November 5 was missed; revised gate dates are needed.
+No alternate-date push or Phase 1B start is authorized.
+
+Specified the proposed [append, blob and rotation contract](v2-append-contract.md):
+retry identity before new recorder metadata/rotation, checked preflight at existing
+limits, counter exhaustion, complete-header and verified blob publication,
+synchronization, uncertain-I/O reconciliation and future fault-test obligations.
+Writer API/staging/host primitives and all implementations/fault tests remain open;
+no new test is claimed for this design. Runtime, tests, fixtures and dependencies
+are unchanged. All 9 Go packages and race checks executed and passed; formatting,
+vet, 6 Python/vector tests, 14 local documentation targets, a limited 109-file
+known-secret-pattern audit and diff checks passed. No changed package exists for
+coverage. Exact evidence is in [project state](project-state.md). Writer/recovery/
+checkpoint/durable-index acceptance stays unchecked. Keep the checkpoint local;
+no push, tag, release, deployment or later phase.

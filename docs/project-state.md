@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-08 (America/New_York).
+Updated: 2026-11-09 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -15,21 +15,65 @@ seeded native reader fuzz validation followed at `01e0ba4`. Exact byte/record
 segment-limit filesystem tests followed at `215fc15`. Proposed checkpoint
 publication/recovery contracts followed at `9f97680`. Strict retained-history
 corruption classification and partition acceptance followed at `73ad7dd`.
-This run adds multi-blob reader acceptance at binary streaming-size boundaries
-and the maximum payload size, including corruption beside an incomplete tail.
+Multi-blob reader acceptance at streaming-size boundaries and the maximum payload
+size followed at `f572e25`. This run specifies the proposed append/blob/rotation
+transaction, retry identity and I/O failure obligations; implementation is unfinished.
 
 The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
 superseded. The November 5 gate was missed; no push was attempted. This run
-started with a clean `main` at `73ad7dd`, thirteen commits ahead and zero behind
+started with a clean `main` at `f572e25`, fourteen commits ahead and zero behind
 cached `origin/main`. Remote state was not refreshed today; the last successful
 fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
 begun. SBUnix source/revision and its build/test support are still absent.
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
+
+## Missed-gate append and rotation contract — 2026-11-09
+
+The calendar window is Phase 1B, but incomplete, unpushed Phase 1A remains the
+only permitted work. Read memory, all seven required project documents and
+relevant durability/event/storage/sealing/transport ADRs. No applicable AGENTS.md,
+submodule or actual supplied SBUnix source/revision and target build/test support
+was found in the checkout or adjacent source/build inventory. Independent C
+acceptance still blocks the v2 writer. November 5 was missed; revised gate dates
+are needed, with no alternate-date push or later-phase start authorized.
+
+Added the proposed [append, blob and rotation contract](v2-append-contract.md).
+It defines producer-field retry identity before new recorder metadata/rotation,
+checked size/count preflight preserving exact-limit acceptance, sequence exhaustion,
+reuse of a valid empty final segment, verified no-clobber blob/header publication,
+file/directory synchronization and retention of complete unacknowledged frames.
+A failure matrix specifies future short-write, sync, publication, reopen and
+response-loss tests, including retries at rotation boundaries. Storage, recovery
+and ADR 0007 now link to the same contract.
+
+This is design work. Writer API details, staging namespace, host publication
+primitives and all writer/recovery implementations and fault tests remain open.
+No tests were added for unimplemented behavior. ADR 0007 remains proposed; no
+runtime code, dependencies, frozen formats or permanent fixtures changed. Current
+readers still reject all signed-state markers and perform no repair.
+
+| Command/check | Result |
+|---|---|
+| `GOCACHE=/tmp/aegis-go-build-cache make check` | Passed formatting, all 9 Go packages, race detection, vet and 6 Python/vector tests; normal and race tests executed without cached package results |
+| Local Markdown target existence audit | Passed; 14 unique local targets |
+| Limited worktree known-secret-pattern audit | No findings in 109 tracked/nonignored files; private-key headers, AWS access IDs, GitHub/OpenAI token shapes and credential-bearing HTTP URLs only |
+| `git diff --exit-code HEAD -- internal testdata scripts Makefile go.mod` | Passed; implementation, tests, all permanent fixtures and build/dependency files unchanged |
+| `git diff --check`; staged whitespace check | Passed |
+
+Environment remains Go 1.26.2 darwin/arm64 and Python 3.14.5. No changed Go package
+exists, so changed-package coverage is not applicable. The known-pattern audit is
+limited, not exhaustive detection. No mutation fuzzing, history secret scan, fresh
+remote check, unavailable C/kernel/QEMU execution or full milestone gate is claimed
+for this documentation section. Phase 1A still requires durable segments/rotation,
+safe blob publication, synchronized append/recovery with I/O fault tests, signed
+checkpoints and durable signed-state index publication, plus independent C
+acceptance on the supplied source/toolchain. Keep the checkpoint local. No push,
+tag, release, deployment or later phase.
 
 ## Missed-gate multi-blob reader acceptance — 2026-11-08
 

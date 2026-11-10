@@ -125,6 +125,11 @@ The durability contract distinguishes application acceptance, userspace bufferin
 OS write completion, file/directory synchronization, and inclusion in a signed
 checkpoint. The implementation may claim only the strongest completed stage.
 
+The proposed [append, blob and rotation contract](v2-append-contract.md) defines
+retry identity, exact preflight limits, no-clobber publication, synchronization
+order and failure/reopen obligations. It preserves the existing reader bounds;
+writer APIs, staging/host primitives and fault tests remain unimplemented.
+
 SQLite, if approved, is a disposable query index and never authoritative. It must
 be rebuildable from segments, blobs, checkpoints, and manifests.
 

@@ -25,6 +25,11 @@ The proposed [checkpoint publication and recovery contract](../v2-checkpoint-con
 defines prefix boundaries, immutable retries, uncertain failures and rollback
 limits. Exact canonical bytes, fixtures and implementation are still required.
 
+The proposed [append, blob and rotation contract](../v2-append-contract.md) defines
+preflight limits, event-ID retries, complete-header publication, blob ordering and
+uncertain-I/O obligations. It leaves writer APIs, staging/host primitives and fault
+tests unfinished and does not waive independent Go/C/Python fixture acceptance.
+
 ## Consequences
 
 The recorder must distinguish accepted, buffered, OS-written, synchronized, and
