@@ -324,3 +324,25 @@ known-secret-pattern audit and diff checks passed. No changed package exists for
 coverage. Exact evidence is in [project state](project-state.md). Writer/recovery/
 checkpoint/durable-index acceptance stays unchecked. Keep the checkpoint local;
 no push, tag, release, deployment or later phase.
+
+## Phase 1B gate assessment — 2026-11-13
+
+**Blocked at prerequisites; no push. Revised gate dates are needed.** Phase 1A
+remains incomplete and unpushed after November 5; Phase 1B cannot begin or pass
+today's gate. Started clean at `ba2d8d4`, fifteen ahead and zero behind cached
+origin/main, with no remote refresh. Actual supplied SBUnix source/revision and
+target build/test support remain absent, blocking independent C acceptance before
+the v2 writer. Durable writing/rotation, blob publication, synchronized recovery
+and I/O fault tests, signed checkpoints and durable signed-state index publication
+remain unchecked. No later-phase start or alternate-date push is authorized.
+
+Recorded the gate assessment only; no runtime, test, dependency, frozen-format or
+permanent-fixture change. Existing `make check` passed formatting, all nine Go
+packages, race detection, vet and six Python/vector tests; normal and race Go
+results were cached. No changed Go package exists for coverage. Missing genuine
+C/kernel/QEMU support and unimplemented v2 durability checks prevent a complete
+milestone gate. Fourteen local Markdown targets, a limited known-secret-pattern
+scan of 109 worktree files and 227 reachable historical blobs, runtime/fixture
+preservation and diff whitespace checks passed. Exact scope and scan limitations
+are in [project state](project-state.md). Keep this documentation checkpoint local;
+no push, tag, release or deployment.

@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-09 (America/New_York).
+Updated: 2026-11-13 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -16,21 +16,54 @@ segment-limit filesystem tests followed at `215fc15`. Proposed checkpoint
 publication/recovery contracts followed at `9f97680`. Strict retained-history
 corruption classification and partition acceptance followed at `73ad7dd`.
 Multi-blob reader acceptance at streaming-size boundaries and the maximum payload
-size followed at `f572e25`. This run specifies the proposed append/blob/rotation
-transaction, retry identity and I/O failure obligations; implementation is unfinished.
+size followed at `f572e25`. Proposed append/blob/rotation transaction, retry
+identity and I/O failure obligations followed at `ba2d8d4`; implementation is
+unfinished.
 
 The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
 superseded. The November 5 gate was missed; no push was attempted. This run
-started with a clean `main` at `f572e25`, fourteen commits ahead and zero behind
+started with a clean `main` at `ba2d8d4`, fifteen commits ahead and zero behind
 cached `origin/main`. Remote state was not refreshed today; the last successful
 fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
 begun. SBUnix source/revision and its build/test support are still absent.
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
+
+## Phase 1B gate assessment — 2026-11-13
+
+**Blocked at prerequisites; no push. Revised gate dates are needed.** Today is
+the Phase 1B gate date in America/New_York. Phase 1A remains incomplete and
+unpushed after its missed November 5 gate, so no Phase 1B implementation or
+later-phase work may begin. No applicable AGENTS.md, submodule, supplied SBUnix
+source/revision, C source/header or target QEMU/toolchain build/test support was
+found in the checkout or adjacent source/build inventory. Independent C fixture
+acceptance on genuine supplied SBUnix tooling still blocks the v2 writer.
+
+Remaining Phase 1A implementations are durable numbered segments/rotation, safe
+blob publication, synchronized append/recovery with partial-write, sync-failure
+and lost-response tests, signed checkpoints and durable index publication with
+signed-state rebuilds. No new runtime defect or useful ungated implementation
+section was established. Preserve existing local commits, v1 behavior, frozen
+formats and all permanent fixtures. No simulated kernel substitute is permitted.
+
+`GOCACHE=/tmp/aegis-go-build-cache make check` passed formatting, all nine Go
+packages, race detection, vet and six Python/vector tests. Normal and race Go
+package results were cached. Local Markdown targets passed (14 unique targets).
+A limited known-secret-pattern scan found no matches in 109 tracked/nonignored
+worktree files and 227 unique reachable historical blobs: private-key headers,
+AWS access IDs, GitHub/OpenAI token shapes and credential-bearing HTTP URLs only,
+not exhaustive credential detection. Runtime/test/fixture preservation and
+staged/unstaged diff whitespace checks passed. This documentation-only assessment
+has no changed Go package for coverage. Genuine C/kernel/QEMU/end-to-end checks and v2 writer,
+recovery and checkpoint acceptance cannot run without the missing source/support
+and implementations. These results do not constitute a complete milestone gate.
+No remote refresh or fresh divergence claim is made; last successful fetch was
+November 5. Keep this documentation checkpoint local; no push, tag, release,
+deployment or later phase.
 
 ## Missed-gate append and rotation contract — 2026-11-09
 
