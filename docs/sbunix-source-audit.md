@@ -1,0 +1,127 @@
+# Supplied SBUnix source intake — 2026-11-13
+
+The owner supplied `/Users/anujdakhara/Downloads/os` after today's initial gate
+assessment. Actual SBUnix source is now available and inspected. This replaces
+the current missing-source blocker; it does not complete Phase 1A, authorize
+Phase 1B implementation, or change either missed push gate. This review supports
+the existing Phase 1A source/toolchain prerequisite only. No supplied file was
+modified and no Aegis enforcement was added.
+
+## Provenance and reproduction boundary
+
+- Supplied Git revision: `8aed0ebd2f921f5cbcaf95ec2a962a570f638700`, branch `main`,
+  subject `Base OS`; native commit date October 28, 2026. No remote was contacted.
+- All 202 tracked files match that revision (`git diff --exit-code HEAD --`).
+  The working tree also has untracked `Makefile.local` and ignored source/build
+  files. A clean Git status alone would not identify all supplied build inputs.
+- `.gitignore:2` excludes `/bin/`. The local userspace tree contains 119 C sources
+  and one header, including init, shell and tests; none is pinned by the commit.
+  SHA-256 of sorted lines `SHA256(file) + "  " + relative_path + "\n"` for every
+  regular `.c`, `.h`, `.S` or `.rs` file below `bin/` is
+  `7d8fb14aa8bbed07e3d8bebfda7b063b471ef1d6bb7c5da04df7a7393ca1a89a`.
+  Relative paths use `/` and include `bin/`; this is an integrity inventory, not
+  a replacement for preserving/versioning those source bytes.
+- `bin/init/init.c` SHA-256:
+  `42d96cef3c019b87822322373102dbfdb340c5fbe95f404345c6ff46187133a3`.
+  `bin/sh/sh.c` SHA-256:
+  `8fa7b28f2fcb686a0337865e4ec85909a8c7f20b020d052fe2f65deba91014a9`.
+- `Makefile.local` SHA-256:
+  `f97a22d45b734352741e5b663c76fb8b0d3f22d5d38c4ac7b2233fa681fe8286`.
+  It relaxes only `unused-but-set-variable` from `-Werror` and documents a
+  Homebrew `riscv64-elf-` prefix. It is not part of the pinned revision.
+- The tracked license is MIT, copyright 2026 Kailash Anand. This identifies the
+  supplied license; dependency and complete publication license review remain open.
+
+Before clean-checkout reproduction, preserve the ignored userspace sources and
+local build overrides under an explicit versioned source identity. Do not add
+generated binaries to Aegis or describe this commit as covering the ignored tree.
+
+## Source map
+
+Paths and line numbers below refer to the supplied revision unless marked
+**ignored local source**. They are source citations, not claims of executed tests.
+
+| Area | Actual source and implications |
+|---|---|
+| Target/build | `Makefile:4–9,37–55,65–85`: GNU RISC-V bare-metal tools, `rv64imac_zicsr_zifencei`, `lp64`, medany, freestanding. `kernel/kernel.ld:1–10`: ELF RISC-V entry `_start` at `0x80200000`. |
+| Process identity/lifetime | `kernel/include/proc.h:39–60`: PCB has PID, generation and user-mode flag, but no Aegis run or capability. `kernel/proc.c:122–198` allocates a PCB page and stack, assigns PID/generation and links the process. `kernel/exec.c:120–241` loads a user ELF and prepares its VM/stdio. |
+| Fork/cleanup | `kernel/proc.c:233–338` copies user context, shares COW pages and duplicates file descriptors. `kernel/proc.c:71–115` unlinks, closes descriptors and frees VM/stack/PCB. Any future Aegis authority needs explicit fork/exec/exit behavior, independent of ordinary inheritable descriptors. Generation wrap/exhaustion is not yet an Aegis guarantee. |
+| Syscall ABI | `libc/syscall.c:15–49`: `ecall`, number in `a7`, arguments in `a0` onward, result in `a0`. `kernel/include/syscall.h:4–41,104–113` defines numbers/trap slots; open=4, fork=9, execv=24. `kernel/trap.c:101–109` advances `sepc`, dispatches and stores result. `kernel/syscall.c:1421` dispatches; `libc/syscall_priv.h:9–15` converts negative errno to `-1`/`errno`. This is a custom ABI, not Linux syscall numbering. |
+| User memory | `kernel/syscall.c:39–49` bounds path copying. `kernel/vmem.c:252–304` checks user ranges, walks each page, checks user/read/write permissions and copies via the kernel mapping. A future authorization check must use the copied/resolved object before any effect. |
+| Scheduler | `kernel/proc.c:545–595` selects runnable processes, changes SATP and context-switches. `kernel/timer.c:16–43` increments global ticks, wakes sleepers and yields; this is not per-process CPU accounting or an Aegis CPU budget. Interrupt masking/list comments assume a single hart; no SMP guarantee is established. |
+| Allocator | `kernel/pmem.c:50–93` allocates zeroed 4096-byte pages, manages reference state and counts free pages. There is no per-run physical-page ledger here. `kernel/vma.c:150` and `kernel/syscall.c:1003` use the stack limit. |
+| Filesystem/denial hook | `kernel/syscall.c:216–269` copies/resolves the open path and can create/truncate before returning an FD. `kernel/fs/vfs.c:110–185` resolves cwd/mount/path components. A future denial must precede create/truncate and address aliases/resolved identity. `kernel/syscall.c:1376–1381` implements UID/GID as single-user stubs; they cannot authenticate a privileged audit reader. |
+| Devices/channel | `kernel/drivers/uart.c:23–39` polls UART TX and enables RX; `:42–109` is a terminal input ring, not an audit ring. `kernel/printk.c` and `kernel/fs/devfs.c:56–61` send kernel logs and userspace console bytes through `write_char`. `kernel/syscall.c:100–134` also has an fd 1/2 UART fallback. Ordinary console output is forgeable by userspace. |
+| Virtio/QEMU | `kernel/drivers/virtio_disk.c:62–160` supplies a virtio-blk PCI driver. `Makefile:99–106` attaches block, GPU and network devices to QEMU `virt` with default firmware and `-nographic`. Attached devices do not establish a virtio-console/network audit driver; no dedicated audit channel or privileged reader was found. |
+| Existing tests | `kernel/kernel.c:63–69` runs boot selftests before the scheduler; `kernel/selftest.c:982–1035` reports results but only warns on failure. **Ignored local source** `bin/init/init.c:39–183` runs 99 userspace programs, counts exit status, then starts a shell even if tests fail. QEMU exit or reaching a prompt alone is not a passing gate. |
+| Resource limits | `kernel/include/resource.h` lists resource IDs; `kernel/syscall.c:51–63` checks FD counts and `:1146–1163` permits users to raise hard limits. CPU/process/page/channel-byte budgets are not established merely by resource constants or rlimit storage. Aegis must use separate trusted, non-raisable enforcement when its phase is authorized. |
+
+## Toolchain checks actually executed
+
+The expected `riscv64-unknown-elf-*` GCC toolchain, alternative
+`riscv64-elf-gcc`, course `/opt/shared/riscv-toolchain/bin`, Docker and Podman were
+not found in the inspected environment. Apple Clang 21's listed targets exclude
+RISC-V. Homebrew Clang **22.1.7** at `/opt/homebrew/opt/llvm/bin/clang` does support
+RISC-V; it successfully compiled the actual `kernel/syscall.c` with the supplied
+headers and compiled [the ABI probe](../scripts/sbunix_abi_probe.c) to an RV64
+little-endian relocatable ELF object. The probe checks LP64, process/word sizes,
+PCB page fit, selected syscall numbers and trap slots. It refuses host targets.
+
+Reproduce the compile-only probe from the Aegis root:
+
+```sh
+SBUNIX_ROOT=/Users/anujdakhara/Downloads/os
+/opt/homebrew/opt/llvm/bin/clang --target=riscv64-unknown-elf \
+  -march=rv64imac_zicsr_zifencei -mabi=lp64 -mcmodel=medany \
+  -ffreestanding -fno-builtin -nostdinc -Wall -Werror \
+  -I"$SBUNIX_ROOT/kernel/include" -c scripts/sbunix_abi_probe.c \
+  -o /tmp/aegis-sbunix-abi-probe.o
+/opt/homebrew/opt/llvm/bin/llvm-readelf -h /tmp/aegis-sbunix-abi-probe.o
+```
+
+The full GNU build was not run. No RISC-V GNU or LLD linker was discovered in
+the inspected tool locations. A separate Clang link attempt selected the host
+linker and failed with `ld: unknown options: -Bstatic`. The source Makefile's
+GNU-only `-fno-tree-switch-conversion` is not part of the Clang compile probe;
+these commands are not evidence that the original build works with Clang.
+An independently implemented C event/segment checker and target execution of
+the permanent fixtures remain required. Compiling syscall code and ABI assertions
+does not satisfy that acceptance or accept ADRs 0006/0007.
+
+## Observation of supplied prebuilt artifacts
+
+QEMU **11.1.1** booted the supplied prebuilt image. The artifacts were not rebuilt
+and their correspondence to the source is unverified:
+
+| Supplied artifact | SHA-256 before and after execution |
+|---|---|
+| `build/kernel.elf` | `ab0df686752f220bedb1092a74ba8c7216832447bd5a2ae42aee9aada7a8d9e7` |
+| `build/disk.img` | `4b1d66118d87b7925f3b8259a15531a469f174d7c65df931dd2f8bbc8203c87d` |
+
+The bounded observation used `-snapshot`, no NIC, no graphical display, serial
+stdio and no monitor. It attached only the block device from the source recipe;
+the GPU/network device configuration was omitted. It reached the shell in about
+23.5 seconds and was then terminated by the observer. No supplied artifact changed.
+The captured output reported:
+
+```text
+[SELFTEST] Results: 261 passed, 0 failed
+FAIL  sbrk exhaustion returns -ENOMEM
+FAIL  fork exhaustion returns -ENOMEM
+oom_test: 1 passed, 2 failed
+init: '/bin/oom_test' exited with status 256
+init: 98/99 tests passed
+Starting /bin/sh
+```
+
+This is a failing baseline, not clean-checkout reproduction, a benchmark, fixture
+acceptance, or an Aegis kernel test. `bin/oom_test/oom_test.c` bounds its attempts
+at 8192 pages and 256 children; no cause or fix is established by this observation.
+Do not remove the test or claim all tests pass. Preserve/version userspace inputs,
+provide a working target linker/toolchain, rebuild, and investigate the failure
+before accepting a kernel baseline. The existing console is not a trusted audit
+channel, and no process/run binding, capability, kernel denial, audit ring, bridge
+or Go ingestion/display is implemented.
+
+Phase 1A remains incomplete and local. Revised milestone gate dates are still
+needed. No later phase, push, tag, release or deployment is authorized by this intake.

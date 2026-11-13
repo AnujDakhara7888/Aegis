@@ -23,8 +23,10 @@ replay, kernel enforcement, and the UI are future milestones. There is no runnab
 invoice demo yet and no performance claim.
 
 The proposed cross-layer event and segmented-storage formats are version two.
-Version one remains frozen and readable. Kernel work is blocked until the actual
-SBUnix repository, revision, build configuration, and tests are available; a
+Version one remains frozen and readable. The owner supplied SBUnix source on
+November 13; see the [source intake](docs/sbunix-source-audit.md) for its revision,
+ABI checks, reproduction gaps and failing prebuilt baseline. Kernel implementation
+still requires complete/pushed Phase 1A and source/toolchain acceptance; a
 host-generated event is never described as kernel enforcement.
 
 The local Phase 1A foundation now includes event v2 validation, canonical encoding,
@@ -85,5 +87,5 @@ and actions outside instrumented boundaries are out of scope. Read the
 [threat model](docs/threat-model.md) and [limitations](docs/limitations.md).
 
 This checkout is the runtime repository, using neutral module path
-`aegis.local/runtime`. SBUnix work requires the actual source repository first.
+`aegis.local/runtime`. SBUnix remains a separate supplied source checkout.
 The initial license is [MIT](LICENSE), subject to review before publication.

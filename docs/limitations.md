@@ -34,11 +34,16 @@ separately trusted inventory to detect.
 Format changes require a version and ADR; downstream C/Python implementations must
 match golden vectors. Python currently checks vectors only, not SDK behavior.
 
-The repository contains no SBUnix source, syscall table, process structure,
-scheduler, allocator, filesystem implementation, device drivers, QEMU launch
-configuration, privileged reader, or C toolchain. Therefore no user-process,
-capability, resource-budget, transport, or kernel-denial behavior is currently
-verified. The installed host QEMU binary does not change that fact.
+The owner supplied an external SBUnix checkout on November 13; its revision,
+ABI, processes, syscalls, scheduler, allocator, filesystems, devices, QEMU recipe
+and tests are documented in the [source intake](sbunix-source-audit.md). Ignored
+userspace sources and an untracked build override are outside its pinned commit.
+RV64 compile-only probes passed with Homebrew Clang, but no working target linker
+or clean source rebuild was established. The supplied prebuilt image reported
+261/261 kernel assertions and 98/99 userspace programs passing, with `oom_test`
+failing two assertions. Source-to-binary correspondence is unverified. There is
+no Aegis process/run binding, capability, audit ring, trusted channel, privileged
+reader or real denial test. No Aegis enforcement or resource budget is verified.
 
 The proposed event/storage v2 formats are design work until permanent vectors and
 implementations land. Existing v1 JSONL runs are not binary segments and must not

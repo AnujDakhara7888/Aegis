@@ -61,3 +61,13 @@ are unfinished. Reader acceptance checks pass but do not complete this gate.
 Keep checkpoints local, do not begin Phase 1B, and obtain revised gate dates.
 No alternate-date push is permitted by the current schedule. Exact evidence is
 recorded in [project state](project-state.md).
+
+## Source intake — 2026-11-13
+
+The owner supplied SBUnix at `8aed0eb`; the [source audit](sbunix-source-audit.md)
+records actual ABI/process/syscall/device/test paths, ignored userspace inputs,
+compile-only RV64 checks and a failing prebuilt baseline (98/99 user programs).
+Source availability is resolved, but reproducible target build/link support,
+independent C fixture acceptance and Phase 1A durability work remain incomplete.
+Phase 1B cannot begin or pass its November 13 gate. Revised gate dates are needed;
+no alternate-date push or later-phase catch-up is authorized.

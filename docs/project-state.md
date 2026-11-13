@@ -24,16 +24,73 @@ The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
-superseded. The November 5 gate was missed; no push was attempted. This run
-started with a clean `main` at `ba2d8d4`, fifteen commits ahead and zero behind
+superseded. The November 5 gate was missed; no push was attempted. Source-intake
+follow-through started with a clean `main` at `ed6129e`, sixteen ahead and zero behind
 cached `origin/main`. Remote state was not refreshed today; the last successful
 fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
-begun. SBUnix source/revision and its build/test support are still absent.
+begun. The owner has now supplied SBUnix source at `8aed0eb`; its local userspace
+inputs, target link/build support and independent C fixture acceptance remain
+unverified or incomplete. See the [source intake](sbunix-source-audit.md).
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
 
+## Owner-supplied SBUnix source intake — 2026-11-13
+
+After the initial gate assessment below, the owner supplied
+`/Users/anujdakhara/Downloads/os`. Inspected actual revision
+`8aed0ebd2f921f5cbcaf95ec2a962a570f638700`, its ABI, processes/lifetimes, syscalls,
+user-copy helpers, scheduler, allocator, filesystems, devices, QEMU recipe and
+tests. The [source audit](sbunix-source-audit.md) cites paths/lines and separates
+202 unchanged tracked files from 120 ignored userspace source files and an
+untracked local build override. Source availability is no longer the blocker.
+No supplied file was modified. Phase 1A remains the earliest incomplete phase;
+no Phase 1B implementation has begun.
+
+Added a compile-only [RV64 ABI probe](../scripts/sbunix_abi_probe.c), not an
+event/segment C checker. Homebrew Clang 22.1.7 compiled the probe and the actual
+supplied `kernel/syscall.c` to RV64 ELF objects. The expected GNU toolchain and
+a target ELF linker were not found; a separate link probe selected the host
+linker and failed with `ld: unknown options: -Bstatic`. No full source rebuild or
+independent target C fixture acceptance is claimed.
+
+QEMU 11.1.1 booted the supplied prebuilt image with snapshot writes, no NIC,
+serial stdio and only its block device. It reached the shell after reporting
+261 kernel assertions passed, zero failed, but only 98/99 userspace programs
+passed: `oom_test` failed sbrk/fork exhaustion assertions and exited with status
+256. Source-to-binary correspondence and root cause are unverified. Kernel and
+disk hashes were unchanged; the audit records exact hashes and configuration
+differences from the source recipe. This is a failing observed baseline, not
+Aegis kernel enforcement, clean reproduction or a complete milestone gate.
+
+The shared console permits userspace output on kernel UART TX, and UID/GID are
+single-user stubs. No audit ring, privileged reader or trusted channel was found.
+Transport/capability ADRs remain proposed. Revised gate dates are still needed;
+keep the section local. Required next work: reproducible/versioned userspace and
+build inputs, a working target linker/toolchain, independent C vector acceptance,
+then the remaining Phase 1A durable writer/recovery/checkpoint/index work. No push,
+tag, release, deployment or later phase.
+
+Section validation: `GOCACHE=/tmp/aegis-go-build-cache make check` passed formatting,
+all nine Go packages, race detection, vet and six Python/vector tests; normal/race
+Go results were cached. The checked-in ABI probe compiled for RV64 and its ELF
+class/endianness/machine/type were checked with `llvm-readelf`. A native host-target
+negative check failed at the explicit RV64 guard and produced no object. Actual
+supplied syscall code compiled with `-Wall -Werror`. No changed Go package exists
+for coverage, and all permanent fixtures, Go/runtime code, dependencies and existing
+Python vector checks are unchanged. These are section checks, not C fixture
+acceptance or a complete milestone gate.
+
+Local Markdown targets passed (16 unique targets). All 29 initial source line
+ranges cited in the audit exist in the supplied files. A limited known-secret-
+pattern scan found no matches in 111 tracked/nonignored worktree files (private-
+key headers, AWS access IDs, GitHub/OpenAI token shapes and credential-bearing
+HTTP URLs only; not exhaustive detection). Diff whitespace checks passed.
+
 ## Phase 1B gate assessment — 2026-11-13
+
+This earlier assessment preceded the owner's source attachment. The intake above
+supersedes its missing-source statements; its incomplete-phase/push decision holds.
 
 **Blocked at prerequisites; no push. Revised gate dates are needed.** Today is
 the Phase 1B gate date in America/New_York. Phase 1A remains incomplete and
@@ -654,13 +711,15 @@ checks, history secret scan, clean worktree, and fresh remote-divergence check.
   derivation is implemented; durable publication and signed-state rebuilds are not.
 - Exact remaining checkpoint/rotation contracts and acceptance evidence. ADR 0007
   remains proposed. Preserve v1 support throughout.
-- Independent C acceptance requires the actual supplied SBUnix source/revision and
-  target toolchain. Existing canonical documentation gates merging a v2 segment
+- Independent C acceptance requires verified target build/link support and an
+  independent checker. Actual supplied SBUnix source/revision is now inspected;
+  ignored userspace/build inputs and a failing prebuilt baseline are documented
+  in the source intake. Existing canonical documentation gates merging a v2 segment
   writer on independent Go/C/Python fixture review. Do not bypass that prerequisite.
 
 The next section should resolve remaining format/checkpoint contracts or prepare
-further source-independent acceptance checks within that gate. If source is supplied,
-inspect its revision, ABI and build/test support before any kernel work. Phase 1B
+further acceptance checks within that gate. Complete reproducible source/build and
+independent C acceptance using the supplied revision before kernel work. Phase 1B
 must not be simulated or begun before Phase 1A completes and pushes.
 
 ## Honest limitations and deferred work
@@ -668,7 +727,7 @@ must not be simulated or begun before Phase 1A completes and pushes.
 There is no HTTP service, CLI, Python SDK, deterministic invoice demonstration,
 replay engine, policy enforcement, kernel integration or UI. Source labels do not
 authenticate producers. Kernel process/capability/budget/transport/QEMU behavior
-is unverified because source/support is absent.
+is unverified; source intake and a prebuilt boot do not implement Aegis enforcement.
 
 The v1 store rescans full logs and referenced blobs before append; neither runtime
 has measured performance claims. Payloads and local raw private keys are not

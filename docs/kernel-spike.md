@@ -1,9 +1,12 @@
 # Thin AgentOS feasibility plan
 
-Blocked on the correct SBUnix/RISC-V source repository. No kernel source, syscall,
-filename or device interface is assumed. Do not create an aegis-sbunix checkout yet.
-Start the investigation after the basic recorder and deterministic demo, before
-broad replay/UI work. The runtime and kernel will eventually be separate repositories.
+The owner supplied `/Users/anujdakhara/Downloads/os` on November 13, 2026. See the
+[source intake](sbunix-source-audit.md) for pinned revision, cited implementation
+paths, ABI compile checks, ignored source inputs and a failing prebuilt baseline.
+The source-location blocker is resolved. A working target linker, reproducible
+userspace inputs and independent C fixture acceptance remain open. Phase 1A must
+complete and push before any Phase 1B implementation. Do not create or modify a
+kernel checkout as part of this inspection. The runtime and kernel remain separate.
 
 Inspect and cite actual source locations for process structure/creation/teardown,
 syscall dispatch, file open and user argument copying, scheduler accounting,

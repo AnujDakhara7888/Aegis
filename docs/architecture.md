@@ -2,7 +2,9 @@
 
 Status: Milestone 2A signed sealing implemented for runtime format v1. Phase 0
 design correction for cross-layer v2 is active. Service, replay, and kernel
-enforcement remain future work; kernel work is blocked on the SBUnix source.
+enforcement remain future work. Supplied SBUnix source was inspected on November
+13; kernel implementation still requires complete/pushed Phase 1A and source/
+toolchain acceptance. See the [source intake](sbunix-source-audit.md).
 
 The Go Flight Recorder will accept EventInput, validate it, store payloads by
 SHA-256, assign authoritative fields, and append accepted Events. The Python agent

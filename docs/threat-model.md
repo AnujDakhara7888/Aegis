@@ -50,6 +50,12 @@ preconditions. This is not a snapshot or defense against a concurrently hostile
 host, mount changes, hard-link mutation or valid terminal-suffix deletion. It does
 not make open history authenticated or demonstrate safe blob publication.
 
+The November 13 [SBUnix source intake](sbunix-source-audit.md) found kernel logs
+and userspace console output sharing UART TX, plus single-user UID/GID stubs.
+Console framing/checksums therefore cannot authenticate kernel-origin events or
+a privileged reader. A future channel must enforce producer access independently;
+source inspection and an unverified prebuilt boot do not establish that boundary.
+
 Read-only filesystem tail inspection verifies every complete retained record and
 its blobs before reporting an incomplete terminal fragment. The fragment cannot
 suppress an earlier failure or signed-state marker. A payload reference inside

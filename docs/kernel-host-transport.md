@@ -1,10 +1,14 @@
 # Kernel-host transport decision gate
 
-Status: blocked on SBUnix source inspection. No transport is selected.
+Status: source inspected on 2026-11-13; transport unaccepted. No transport is selected.
 
-The repository does not contain SBUnix device drivers, system calls, process
-structures, QEMU configuration, or privileged reader code. UART, virtio-console,
-and other mechanisms remain candidates rather than claims.
+The [supplied SBUnix source](sbunix-source-audit.md) has a shared console UART,
+virtio-blk driver and QEMU device configuration, but no dedicated audit channel
+or privileged audit reader was found. Userspace and kernel logs share UART TX;
+console delimiters or checksums alone cannot authenticate a kernel event.
+Single-user UID/GID stubs cannot identify a privileged reader. UART reservation,
+virtio-console and other mechanisms still require implemented access controls
+and acceptance evidence, after Phase 1A completes and pushes.
 
 Selection order after source inspection:
 

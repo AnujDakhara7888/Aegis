@@ -1,6 +1,6 @@
 # ADR 0009: Process-bound kernel capability handles
 
-Status: proposed; exact representation blocked on SBUnix source.
+Status: proposed; source inspected 2026-11-13, capability representation unaccepted.
 
 ## Decision
 
@@ -15,4 +15,8 @@ exhaustion and stale-handle use fail closed and emit structured events.
 ## Consequence
 
 The capability table location and synchronization primitive cannot be chosen until
-the process structure, fork behavior, and syscall locking are verified.
+the process structure, fork behavior, and syscall locking are verified. The
+[source intake](../sbunix-source-audit.md) now identifies PCB PID/generation,
+descriptor inheritance on fork and process cleanup. These are possible lifecycle
+hooks, not Aegis capabilities. No table layout, inheritance policy, synchronization
+primitive or authority installation API is accepted; Phase 1A remains incomplete.

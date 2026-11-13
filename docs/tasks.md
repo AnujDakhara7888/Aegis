@@ -53,16 +53,20 @@
 
 ### Phase 0B design correction / Phase 1A recorder — active
 
-- [x] Re-inspect the complete runtime repository and verify the SBUnix source is absent.
+- [x] Inspect the runtime repository; record the later supplied SBUnix source intake.
 - [x] Preserve event/storage/manifest v1 rather than silently rewriting frozen bytes.
 - [x] Propose event schema v2 and segmented storage v2 as separate versions.
 - [x] Define replay/side-effect, capability/budget, and transport decision contracts.
 - [x] Add proposed ADRs for event v2, segments, transport, capabilities, replay,
   trusted proxy, and optional transparency.
 - [x] Expand the threat model and limitations without claiming kernel support.
-- [ ] Obtain the exact SBUnix repository, branch/commit, and build instructions.
-- [ ] Inspect user processes, syscalls, process structure, scheduler, allocator,
+- [x] Obtain the exact SBUnix repository, branch/commit, and build instructions;
+  separately identify ignored userspace sources and an untracked build override.
+- [x] Inspect user processes, syscalls, process structure, scheduler, allocator,
   filesystem, devices, QEMU configuration, host communication, and tests.
+- [ ] Preserve/version ignored userspace/build inputs and establish a working
+  target linker and clean source rebuild; investigate the observed `oom_test`
+  failure before accepting a kernel baseline.
 - [ ] Complete event v2 acceptance with an independent C checker on the verified
   SBUnix toolchain.
 - [x] Freeze proposed event v2 bytes in Go/Python with three permanent vectors;
@@ -165,8 +169,9 @@ No push is authorized on October 30; the next possible gate is November 8.
   project, execution environment and active status; only one automation exists.
 - [x] Preserve complete-and-pushed prerequisites and all acceptance checks. A
   missed gate requires reporting/replanning; no alternate-date push or skipped phase.
-- [ ] Supply actual SBUnix source/revision and tooling to unblock independent
-  acceptance and the genuine kernel slice. The shorter schedule does not waive this.
+- [x] Supply actual SBUnix source/revision (owner attachment November 13).
+- [ ] Verify target build/link support and independent C fixture acceptance to
+  unblock the writer; the shorter schedule does not waive this prerequisite.
 
 The current phase table is in [roadmap](roadmap.md). November 5 supersedes the
 original November 8 Phase 1A gate quoted in the historical evidence above.
@@ -327,6 +332,9 @@ no push, tag, release, deployment or later phase.
 
 ## Phase 1B gate assessment — 2026-11-13
 
+This assessment preceded the owner's source attachment; see the intake below for
+the changed source-availability status. The incomplete-phase/push decision holds.
+
 **Blocked at prerequisites; no push. Revised gate dates are needed.** Phase 1A
 remains incomplete and unpushed after November 5; Phase 1B cannot begin or pass
 today's gate. Started clean at `ba2d8d4`, fifteen ahead and zero behind cached
@@ -346,3 +354,29 @@ scan of 109 worktree files and 227 reachable historical blobs, runtime/fixture
 preservation and diff whitespace checks passed. Exact scope and scan limitations
 are in [project state](project-state.md). Keep this documentation checkpoint local;
 no push, tag, release or deployment.
+
+## Supplied SBUnix source intake — 2026-11-13
+
+Inspected `/Users/anujdakhara/Downloads/os` at `8aed0eb` without modifying it.
+The [audit](sbunix-source-audit.md) cites actual source/ABI/lifecycle/device/test
+paths and inventories ignored userspace sources/build overrides outside that
+commit. Added an RV64 compile-only ABI probe and compiled the supplied syscall
+implementation with Homebrew Clang; target linking and a full rebuild remain
+unestablished. This is not an independent event/segment C checker.
+
+An isolated snapshot boot of the supplied prebuilt image reported 261/261 kernel
+assertions and 98/99 userspace programs passing; `oom_test` failed two assertions.
+No source-to-binary or passing kernel-baseline claim. Supplied artifact hashes
+were unchanged. Shared console output cannot authenticate kernel-origin frames.
+ADRs remain proposed. Phase 1A writer/recovery/checkpoint/index items stay open;
+no Phase 1B implementation or push. Revised milestone gate dates remain needed.
+
+Section checks passed: RV64 ABI probe/object-header verification, rejection of
+native host compilation, actual syscall RV64 compilation with `-Wall -Werror`,
+and `make check` (format, nine Go packages/race checks, vet, six Python/vector
+tests; Go test results cached). No changed Go package for coverage. Existing
+runtime, permanent fixtures, dependency/build configuration and vector tests are
+unchanged. This section does not accept the writer format or complete a milestone.
+Sixteen local Markdown targets, 29 initial source citation ranges, a limited
+111-file worktree known-secret-pattern scan and diff whitespace checks also passed;
+scan scope and remaining blockers are recorded in [project state](project-state.md).
