@@ -64,6 +64,9 @@
   separately identify ignored userspace sources and an untracked build override.
 - [x] Inspect user processes, syscalls, process structure, scheduler, allocator,
   filesystem, devices, QEMU configuration, host communication, and tests.
+- [x] Pin the supplied revision and 323 per-file identities in a reviewed manifest;
+  add read-only drift checks and adversarial inventory tests. This does not archive
+  ignored bytes or establish a complete reproducible build-input closure.
 - [ ] Preserve/version ignored userspace/build inputs and establish a working
   target linker and clean source rebuild; investigate the observed `oom_test`
   failure before accepting a kernel baseline.

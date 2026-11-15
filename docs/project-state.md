@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-13 (America/New_York).
+Updated: 2026-11-15 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -24,9 +24,9 @@ The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
-superseded. The November 5 gate was missed; no push was attempted. Source-intake
-follow-through started with a clean `main` at `ed6129e`, sixteen ahead and zero behind
-cached `origin/main`. Remote state was not refreshed today; the last successful
+superseded. The November 5 gate was missed; no push was attempted. Today's source-
+identity section started with a clean `main` at `a5c4d2d`, seventeen ahead and zero
+behind cached `origin/main`. Remote state was not refreshed today; the last successful
 fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
 begun. The owner has now supplied SBUnix source at `8aed0eb`; its local userspace
@@ -34,6 +34,41 @@ inputs, target link/build support and independent C fixture acceptance remain
 unverified or incomplete. See the [source intake](sbunix-source-audit.md).
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
+
+## Repeatable supplied-source identity — 2026-11-15
+
+The America/New_York calendar window is Phase 2, but incomplete, unpushed Phase 1A
+remains the only permitted work. November 5 and November 13 gates were not passed;
+revised gate dates are needed. No alternate-date push or later-phase start.
+
+Added a versioned [source identity manifest](sbunix-source-manifest.json) for the
+supplied `8aed0eb` revision: 202 tracked files, 120 ignored userspace files and
+`Makefile.local`, with per-file path, origin, size, executable flag and SHA-256.
+A [read-only checker](../scripts/check_sbunix_source.py) requires identical source
+revision and inventory, rejects tracked changes and static symlink/nonregular
+entries, and detects added/missing/renamed/changed scoped files without source or
+index writes. The [audit](sbunix-source-audit.md) defines scope and exclusions.
+The real supplied checkout matches all 323 entries. No source file was modified.
+
+Seven checkout tests cover deterministic identity and unchanged source/index
+snapshots, ignored data/override changes, missing/extra/renamed files, staged and
+unstaged tracked changes, revision drift, symlinks, FIFOs, executable changes,
+excluded artifacts, wrong roots and manifest mismatch. They test inventory logic,
+not kernel execution. The manifest does not preserve source bytes, pin external
+tools/environment or prove source-to-binary correspondence. Source preservation
+is handled separately; working target link/rebuild support, the observed failing
+`oom_test` baseline and independent target C vector acceptance remain open.
+The writer/rotation/blob/recovery/checkpoint/durable-index items remain incomplete.
+
+Section checks passed: the actual 323-file source identity, seven focused checkout
+tests, and `GOCACHE=/tmp/aegis-go-build-cache make check` (formatting, nine Go
+packages, race detection, vet and 20 Python tests: six existing vector checks,
+seven checkout tests and seven bundle tests from the concurrent preservation run).
+Normal/race Go results were cached. No v1/runtime code,
+permanent fixture, dependency, format or supplied SBUnix file changed. No changed
+Go package exists for coverage. No kernel/QEMU execution or complete milestone
+gate is claimed by this section. Keep this checkpoint local; no push, tag, release,
+deployment or later phase.
 
 ## Owner-supplied SBUnix source intake — 2026-11-13
 

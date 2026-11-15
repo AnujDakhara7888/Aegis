@@ -36,6 +36,38 @@ Before clean-checkout reproduction, preserve the ignored userspace sources and
 local build overrides under an explicit versioned source identity. Do not add
 generated binaries to Aegis or describe this commit as covering the ignored tree.
 
+## Repeatable source identity — 2026-11-15
+
+The checked-in [source manifest](sbunix-source-manifest.json) pins the inspected
+revision and 323 file identities: 202 tracked files, 120 local userspace files,
+and `Makefile.local`. Each entry records its path, tracked/local origin, size,
+executable flag and SHA-256. The [read-only checker](../scripts/check_sbunix_source.py)
+compares the supplied checkout with this explicit inventory:
+
+```sh
+python3 scripts/check_sbunix_source.py /Users/anujdakhara/Downloads/os
+```
+
+It requires the Git checkout root, the same HEAD and unchanged tracked contents.
+It inventories all tracked regular files plus every file under `bin`, `kernel`,
+`libc`, `rootfs` and `tools`, and the optional local override. It rejects missing,
+extra, renamed or changed inventoried files, executable-flag changes, symlinks,
+nonregular entries and tracked submodules. Git index refresh and filesystem-monitor
+hooks are disabled. The command never regenerates the expected manifest, updates
+source files, fetches, builds or runs the supplied OS. Tests use temporary source
+inventories and do not simulate kernel behavior.
+
+This requires a trusted, quiescent checkout; it supplies no concurrent-host or
+snapshot guarantee. Generated `build/` artifacts and extra files outside the
+listed trees are excluded unless tracked. Empty directories, filesystem metadata
+other than the executable flag, environment, compiler/linker binaries, external
+dependencies and build-command arguments are not pinned. It is an integrity
+inventory, not a complete build-input closure or source archive; source-byte
+preservation is handled separately. Matching it neither establishes
+source-to-prebuilt correspondence nor satisfies independent target C fixture
+acceptance. A deliberate source update requires review of both inventory changes
+and the corresponding actual source bytes; do not refresh hashes to hide drift.
+
 ## Source map
 
 Paths and line numbers below refer to the supplied revision unless marked
