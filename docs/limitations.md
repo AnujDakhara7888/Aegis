@@ -38,6 +38,10 @@ The owner supplied an external SBUnix checkout on November 13; its revision,
 ABI, processes, syscalls, scheduler, allocator, filesystems, devices, QEMU recipe
 and tests are documented in the [source intake](sbunix-source-audit.md). Ignored
 userspace sources and an untracked build override are outside its pinned commit.
+The November 15 [source-only bundle](../third_party/sbunix-source/README.md) now
+preserves those local inputs alongside all tracked source files, with offline
+hash/tree verification. Its trusted manifest is not a provenance signature, and
+source preservation does not establish build reproduction or test acceptance.
 RV64 compile-only probes passed with Homebrew Clang, but no working target linker
 or clean source rebuild was established. The supplied prebuilt image reported
 261/261 kernel assertions and 98/99 userspace programs passing, with `oom_test`
@@ -58,7 +62,7 @@ The read-only v2 cross-segment verifier checks supplied ordered images, global
 IDs, backward parents and source continuity. It does not discover files, validate
 blobs, authenticate a terminal anchor, or prove storage durability. Independently
 constructed Go/Python segment fixtures are permanent; C/toolchain acceptance is
-still unavailable. A valid suffix of an open run remains removable undetectably.
+still incomplete. A valid suffix of an open run remains removable undetectably.
 
 The separate read-only v2 filesystem verifier now discovers canonical numbered
 segments and checks referenced blob sizes/SHA-256 without trusting an index. It

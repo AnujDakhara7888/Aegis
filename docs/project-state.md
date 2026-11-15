@@ -29,11 +29,67 @@ identity section started with a clean `main` at `a5c4d2d`, seventeen ahead and z
 behind cached `origin/main`. Remote state was not refreshed today; the last successful
 fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
-begun. The owner has now supplied SBUnix source at `8aed0eb`; its local userspace
-inputs, target link/build support and independent C fixture acceptance remain
-unverified or incomplete. See the [source intake](sbunix-source-audit.md).
+begun. Supplied SBUnix at `8aed0eb` and its separately identified local userspace
+inputs are now preserved; target link/build support and independent C fixture
+acceptance remain incomplete. See the [source intake](sbunix-source-audit.md).
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
+
+## Preserved SBUnix source bytes — 2026-11-15
+
+Work remains in incomplete, unpushed Phase 1A despite the Phase 2 calendar window.
+The November 5/13 gates were missed; revised gate dates are required. No later
+phase or alternate-date push is permitted. Started at `a5c4d2d`, seventeen ahead
+of cached `origin/main`, without a remote refresh. A concurrent automation run
+completed the separate checkout-identity section below as local commit `0a6222a`;
+that valid work is retained. Bundle tests also require both manifests to agree.
+The checkout checker's hashing now uses bounded reads to retain the documented
+Python 3.10 floor instead of the Python 3.11-only `hashlib.file_digest` API.
+
+The [source-only bundle](../third_party/sbunix-source/README.md) preserves all 323
+audited files (1,297,923 source bytes): 202 tracked files at the supplied revision,
+120 ignored userspace sources and `Makefile.local`. Local inputs remain explicitly
+outside that revision. The 377,822-byte archive includes the supplied MIT license
+and excludes generated artifacts. Its SHA-256 is
+`9b7bb3b0122c44e60f8fc225a789039d365537edf37dc14084f7b1b4bdc2c020`.
+Every archived file matches the external supplied source byte-for-byte; the original
+local-source inventory hash and supplied Git revision/tree also match.
+
+The [offline verifier](../scripts/verify_sbunix_source.py) checks bounded inputs,
+strict manifest fields/paths, file counts/sizes/modes, bounded decompression,
+regular-file membership/order, SHA-256, tracked Git blobs and the reconstructed Git
+tree. It never extracts, executes source code or writes files. The manifest is
+trusted repository input, not a signature or independent provenance attestation.
+The archive normalizes container metadata; no source or Git date was rewritten.
+Optional third-party packages/tools remain outside the preserved default C inputs.
+
+Seven [bundle tests](../scripts/test_sbunix_bundle.py) pass, including malformed
+schemas, duplicate keys/paths, unsafe paths/links/special files, missing/extra or
+reordered members, corruption/truncation, content/Git-identity mismatches, resource
+bounds, CLI exit behavior and unchanged bundle files. Tests use the pinned source
+archive without regenerating it and run offline through `make check`.
+
+Section validation: `GOCACHE=/tmp/aegis-go-build-cache make check` passed formatting,
+all nine Go packages, race detection, vet and 20 Python tests (six existing vector
+checks, seven bundle and seven checkout tests; Go results cached). An isolated
+extraction under
+`/tmp/aegis-sbunix-preserved-08d_sair` compiled both the existing ABI probe and actual
+preserved `kernel/syscall.c` with Homebrew Clang 22.1.7 and `-Wall -Werror` for RV64;
+both objects were checked as ELF64 little-endian RISC-V relocatables. This is still
+compile-only evidence: no target linker, clean build, C vector execution, QEMU
+acceptance or complete milestone gate is claimed. No Go package changed for coverage.
+
+All 23 unique local Markdown targets exist. A limited known-secret-pattern scan
+found no matches in 120 tracked/nonignored worktree files and all 323 decompressed
+archived files (private-key headers, AWS IDs, GitHub/OpenAI token shapes and
+credential-bearing HTTP URLs only; not exhaustive). Existing runtime, dependencies,
+build configuration and permanent fixtures are unchanged; diff checks passed.
+
+Source-byte preservation is now resolved. Working target link/clean rebuild support,
+investigation of the observed `oom_test` failures and independent C fixture
+acceptance remain open. Durable v2 writer/rotation/blobs, synchronized recovery and
+I/O fault tests, signed checkpoints and durable signed-state index publication
+remain unfinished. Keep this section local; no push, release, tag or deployment.
 
 ## Repeatable supplied-source identity — 2026-11-15
 

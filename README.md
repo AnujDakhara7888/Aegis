@@ -69,8 +69,9 @@ The four v2 fuzz targets also run their permanent-fixture seeds during ordinary
 Go tests. See [storage format](docs/storage-format.md) for their properties and
 limits; a bounded fuzz pass does not complete the recorder or kernel gate.
 
-Python is used only for an independent format-vector check in this slice, not an
-SDK. No network services or credentials are needed.
+Python checks independent format vectors and the preserved
+[SBUnix source bundle](third_party/sbunix-source/README.md); it is not an SDK.
+No network services or credentials are needed.
 
 ## Security model
 

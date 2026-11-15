@@ -49,7 +49,11 @@ def file_identity(root, relative, origin):
         info = os.fstat(source.fileno())
         if not stat.S_ISREG(info.st_mode):
             raise ValueError(f"not a regular source file: {relative}")
-        digest = hashlib.file_digest(source, "sha256").hexdigest()
+        # Keep the documented Python 3.10 floor (file_digest requires 3.11).
+        hasher = hashlib.sha256()
+        for block in iter(lambda: source.read(64 * 1024), b""):
+            hasher.update(block)
+        digest = hasher.hexdigest()
     return {
         "path": relative,
         "origin": origin,

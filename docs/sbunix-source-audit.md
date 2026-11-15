@@ -32,9 +32,24 @@ modified and no Aegis enforcement was added.
 - The tracked license is MIT, copyright 2026 Kailash Anand. This identifies the
   supplied license; dependency and complete publication license review remain open.
 
-Before clean-checkout reproduction, preserve the ignored userspace sources and
-local build overrides under an explicit versioned source identity. Do not add
-generated binaries to Aegis or describe this commit as covering the ignored tree.
+## Source preservation follow-through — 2026-11-15
+
+The [source-only bundle](../third_party/sbunix-source/README.md) now preserves all
+202 tracked files, all 120 ignored userspace source files and `Makefile.local`
+without modifying the supplied checkout. Its per-file manifest separates local
+inputs from the supplied revision. Offline verification checks bounded archive
+membership/types, content SHA-256, tracked Git blob IDs and reconstructed Git tree
+`37cdc192f314e2060d62f33d23f9490b0aeea04f`. All 323 files were compared byte-for-byte
+with the supplied source at capture; the 202 tracked objects also match its Git
+revision. The archive includes the supplied MIT license and no generated binaries.
+
+This resolves source-byte preservation, not target toolchain/link support, clean
+build reproduction, independent C fixture acceptance or the observed failing
+prebuilt baseline. The source archive has normalized container metadata, not new
+Git/source dates. The repository manifest is trusted input, not a signature or an
+independent provenance attestation. Extraction instructions use a separate empty
+temporary directory; build only in that copy. Optional third-party packages and
+toolchains remain outside this audited default C source set.
 
 ## Repeatable source identity — 2026-11-15
 

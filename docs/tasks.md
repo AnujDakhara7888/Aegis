@@ -67,9 +67,11 @@
 - [x] Pin the supplied revision and 323 per-file identities in a reviewed manifest;
   add read-only drift checks and adversarial inventory tests. This does not archive
   ignored bytes or establish a complete reproducible build-input closure.
-- [ ] Preserve/version ignored userspace/build inputs and establish a working
-  target linker and clean source rebuild; investigate the observed `oom_test`
-  failure before accepting a kernel baseline.
+- [x] Preserve/version all tracked sources plus ignored userspace/build inputs
+  in a source-only bundle, separating local inputs from the supplied revision;
+  verify per-file bytes, tracked Git blobs/tree and offline rejection cases.
+- [ ] Establish a working target linker and clean source rebuild; investigate
+  the observed `oom_test` failure before accepting a kernel baseline.
 - [ ] Complete event v2 acceptance with an independent C checker on the verified
   SBUnix toolchain.
 - [x] Freeze proposed event v2 bytes in Go/Python with three permanent vectors;
@@ -383,3 +385,22 @@ unchanged. This section does not accept the writer format or complete a mileston
 Sixteen local Markdown targets, 29 initial source citation ranges, a limited
 111-file worktree known-secret-pattern scan and diff whitespace checks also passed;
 scan scope and remaining blockers are recorded in [project state](project-state.md).
+
+## Preserved supplied-source bytes — 2026-11-15
+
+Preserved all 323 supplied source files in a versioned
+[source-only bundle](../third_party/sbunix-source/README.md), including the 120
+ignored userspace files and local build override outside the supplied Git revision.
+The manifest separates tracked/local origins; offline verification checks bounded
+archive membership, content SHA-256, Git blobs and reconstructed tracked tree.
+Seven new adversarial bundle tests pass. All archived bytes match the supplied
+source; no supplied file, runtime, dependency or permanent fixture was changed.
+
+`make check` passed formatting, nine Go packages/race checks, vet and 20 Python
+tests (existing vectors, seven bundle and seven checkout tests; Go results cached).
+The preserved headers and syscall implementation compiled in an isolated copy to verified RV64
+objects. This is neither a target link nor C vector execution, clean rebuild or
+passing kernel baseline. Exact evidence, link/secret checks and limitations are in
+[project state](project-state.md). Remain in incomplete, unpushed Phase 1A; target
+toolchain/C acceptance and v2 durability implementations remain open. Revised gate
+dates are needed. No later phase, push, release, tag or deployment.
