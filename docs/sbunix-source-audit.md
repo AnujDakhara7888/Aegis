@@ -172,3 +172,51 @@ or Go ingestion/display is implemented.
 
 Phase 1A remains incomplete and local. Revised milestone gate dates are still
 needed. No later phase, push, tag, release or deployment is authorized by this intake.
+
+## Repeatable prebuilt baseline observation — 2026-11-16
+
+The [bounded observer](../scripts/observe_sbunix_baseline.py) repeats only the
+previously audited prebuilt experiment. It requires the exact kernel/disk SHA-256
+values above, rejects static nonregular inputs, runs QEMU without guest input,
+uses snapshot disk writes, no NIC/display/monitor and a single hart with explicit
+128 MiB RAM. It bounds time (45 seconds by default, at most 120) and captured output
+(4 MiB), stops at a complete shell-start line and terminates/reaps QEMU. It writes
+raw console bytes and JSON evidence into a new private output directory. Existing
+output directories are rejected. Keep the trusted input files quiescent; this does
+not defend against a hostile host or concurrent replacement.
+
+```sh
+python3 scripts/observe_sbunix_baseline.py \
+  --kernel /Users/anujdakhara/Downloads/os/build/kernel.elf \
+  --disk /Users/anujdakhara/Downloads/os/build/disk.img \
+  --output /tmp/aegis-sbunix-baseline-new --timeout 45
+```
+
+Exit 0 means only observed complete 261/261 kernel and 99/99 user summaries without
+recognized failure lines, with unchanged artifacts and no early nonzero QEMU exit.
+Exit 1 means failed/incomplete observation; exit 2 means an input/observer error.
+Missing, repeated, malformed or reordered summaries, timeout, output exhaustion,
+explicit failures and panics fail closed. Ordinary test descriptions containing
+“without panic” are not panic reports. The command and QEMU executable SHA-256,
+artifact/console hashes, elapsed time, stop reason and counts are recorded.
+Default firmware and tool dependencies are not a pinned build environment.
+Console output remains forgeable; even exit 0 is never source-to-binary verification,
+independent C fixture acceptance, a trusted channel or milestone acceptance.
+
+Source-level investigation narrows the next question without establishing a fix:
+**local ignored source** `bin/oom_test/oom_test.c:24–34` attempts at most 8,192
+4096-byte heap pages (32 MiB) before requiring ENOMEM. Lines 36–51 attempt at most
+256 children before requiring ENOMEM. Reaching either loop bound with successful
+allocations leaves its error sentinel zero and fails its assertion. Tracked
+`kernel/include/pmem.h:3–5` fixes RAM from `0x80000000` to `0x88000000` (128 MiB),
+and `kernel/kernel.c:32` initializes the allocator to that fixed end; it does not
+size the allocator from the QEMU command. These bounds suggest test assumptions
+need investigation in a clean source build; they do not prove the executed binary
+matches this source, actual allocation counts or an allocator defect. Do not lower
+QEMU RAM below the kernel's fixed bound or remove/weaken the assertions to get a
+passing result. No supplied source or baseline artifact was changed.
+
+Observer tests exercise synthetic console parsing and ordinary child-process
+lifecycle only. They are not simulated SBUnix tests or enforcement evidence. Real
+QEMU observation is explicit and separate from `make check`; the known-failing
+baseline must never be relabeled as a passing automated kernel gate.

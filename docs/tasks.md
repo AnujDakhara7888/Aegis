@@ -70,6 +70,9 @@
 - [x] Preserve/version all tracked sources plus ignored userspace/build inputs
   in a source-only bundle, separating local inputs from the supplied revision;
   verify per-file bytes, tracked Git blobs/tree and offline rejection cases.
+- [x] Add a bounded snapshot-only observer for the pinned prebuilt baseline,
+  with raw output/hash evidence and fail-closed summary/lifecycle tests; this
+  establishes neither clean-build reproduction nor a passing kernel gate.
 - [ ] Establish a working target linker and clean source rebuild; investigate
   the observed `oom_test` failure before accepting a kernel baseline.
 - [ ] Complete event v2 acceptance with an independent C checker on the verified
@@ -404,3 +407,26 @@ passing kernel baseline. Exact evidence, link/secret checks and limitations are 
 [project state](project-state.md). Remain in incomplete, unpushed Phase 1A; target
 toolchain/C acceptance and v2 durability implementations remain open. Revised gate
 dates are needed. No later phase, push, release, tag or deployment.
+
+
+## Repeatable prebuilt baseline observation — 2026-11-16
+
+Stayed within incomplete, unpushed Phase 1A. Started clean at `64e874d`, nineteen
+commits ahead of cached origin/main; no remote refresh. The Phase 2 calendar window
+does not waive earlier completion/push prerequisites. Revised gate dates are needed.
+
+Added a pinned-artifact, bounded QEMU observer and nine parser/process/CLI tests.
+It uses snapshot disk writes, no guest input/NIC/monitor, records raw console and
+hashes, rejects failed/incomplete evidence and never labels an observation as
+source-to-binary or milestone acceptance. The real baseline again reports 261/261
+kernel assertions but 98/99 userspace programs, with two `oom_test` assertions
+failing. A second observation hit its 45-second bound during `usertests` and
+correctly reports incomplete evidence. Artifacts and all supplied source identities
+remain unchanged. The
+[audit](sbunix-source-audit.md) documents the test's bounded allocation loops and
+fixed kernel memory boundary without claiming a root cause or changing tests.
+
+Exact checks and retained evidence are in [project state](project-state.md).
+Target linking/clean rebuilding, baseline investigation, independent target C
+fixtures and all remaining v2 durability work stay unchecked. No Phase 1B work,
+push, tag, release or deployment.

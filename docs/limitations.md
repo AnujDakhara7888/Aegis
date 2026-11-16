@@ -45,7 +45,10 @@ source preservation does not establish build reproduction or test acceptance.
 RV64 compile-only probes passed with Homebrew Clang, but no working target linker
 or clean source rebuild was established. The supplied prebuilt image reported
 261/261 kernel assertions and 98/99 userspace programs passing, with `oom_test`
-failing two assertions. Source-to-binary correspondence is unverified. There is
+failing two assertions. The bounded [prebuilt observer](sbunix-source-audit.md#repeatable-prebuilt-baseline-observation--2026-11-16)
+reproduces that failure with raw console/hash evidence; console summaries remain
+untrusted and cannot satisfy source/toolchain or milestone acceptance.
+Source-to-binary correspondence is unverified. There is
 no Aegis process/run binding, capability, audit ring, trusted channel, privileged
 reader or real denial test. No Aegis enforcement or resource budget is verified.
 

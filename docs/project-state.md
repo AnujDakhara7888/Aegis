@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-15 (America/New_York).
+Updated: 2026-11-16 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -24,16 +24,75 @@ The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
-superseded. The November 5 gate was missed; no push was attempted. Today's source-
-identity section started with a clean `main` at `a5c4d2d`, seventeen ahead and zero
-behind cached `origin/main`. Remote state was not refreshed today; the last successful
-fetch was November 5.
+superseded. The November 5 gate was missed; no push was attempted. Today's
+baseline-observation section started with a clean `main` at `64e874d`,
+nineteen ahead and zero behind cached `origin/main`. Remote state was not refreshed
+today; the last successful fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
 begun. Supplied SBUnix at `8aed0eb` and its separately identified local userspace
 inputs are now preserved; target link/build support and independent C fixture
 acceptance remain incomplete. See the [source intake](sbunix-source-audit.md).
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
+
+## Repeatable prebuilt baseline observation — 2026-11-16
+
+Remained within earliest incomplete, unpushed Phase 1A, despite the Phase 2
+calendar window. Source availability and byte preservation are resolved. Target
+linking/clean rebuilding, independent target C fixture acceptance and remaining
+v2 durability implementations are not. November 5/13 gates were missed; revised
+gate dates are required. No alternate-date push or later-phase start.
+
+Added the [bounded prebuilt observer](../scripts/observe_sbunix_baseline.py) and
+nine [observer tests](../scripts/test_sbunix_baseline.py). Exact audited artifact
+hashes are mandatory. QEMU uses snapshot disk writes, no guest input/NIC/monitor,
+128 MiB RAM and one hart. New private output directories hold raw console and
+JSON command/hash/count/termination evidence. Time/output are bounded, the process
+is terminated/reaped, and failed/incomplete/ambiguous summaries fail closed.
+Console counts remain untrusted observations: source-to-binary verification and
+milestone acceptance are always explicitly false. No kernel feature was added.
+
+Actual QEMU 11.1.1 observations, both exit 1 with unchanged input artifact hashes:
+
+- `/tmp/aegis-sbunix-baseline-20261116`: reached shell in 23.957 seconds, 52,457
+  captured bytes; 261/261 kernel assertions and 98/99 user programs. The same two
+  `oom_test` assertions failed; init reported its status 256. Console SHA-256
+  `0c72625727fa86f34198605783277f9b8f80e2e845cf4815b2e84c5edf63e9e8`.
+  Final parser reassessment of unchanged raw bytes is saved in `reassessment.json`.
+  During validation, corrected a parser false positive on a passing description
+  containing “without panic”; a regression now covers it and actual panic syntax.
+- `/tmp/aegis-sbunix-baseline-20261116-verified`: hit the 45-second bound during
+  `usertests` at its fork/exec/wait section. No final user summary or shell marker;
+  explicitly incomplete. Kernel assertions and the same OOM failures were already
+  emitted. Console SHA-256
+  `b075ee36f40ed796111279c0680fd027f67e4408c698b5aa85cecf4bb28f69b7`.
+  No root cause or passing/reproducible baseline is claimed. Do not extend a timeout
+  merely to hide a failure or equate reaching a shell with successful tests.
+
+The [source audit](sbunix-source-audit.md#repeatable-prebuilt-baseline-observation--2026-11-16)
+cites the 8,192-page/256-child test bounds and the kernel's fixed 128 MiB memory
+boundary. These suggest a test-assumption investigation in a clean build, not a
+proven explanation of the prebuilt results. No assertions were weakened, QEMU RAM
+was not reduced below the kernel's fixed bound, and supplied source was untouched.
+
+Section validation: `GOCACHE=/tmp/aegis-go-build-cache make check` passed formatting,
+all nine Go packages, race detection, vet and 29 Python tests (six existing vector,
+seven source-bundle, seven source-checkout and nine observer tests). Normal/race Go
+results were cached. The observer tests cover synthetic evidence parsing, missing/
+duplicate/reordered/malformed summaries, failure markers, timeout/output limits,
+child termination/reaping including SIGTERM resistance, pinned-input rejection,
+no-overwrite output, artifact mutation and early nonzero exit. They are not SBUnix
+execution tests. No changed Go package exists for coverage. A real QEMU failure is
+expected here and remains a prerequisite blocker, not a passing milestone check.
+
+The actual checkout still matches all 323 pinned identities; offline bundle
+verification passes. All 25 unique local Markdown file targets exist. A limited
+known-secret-pattern scan found no matches in 122 tracked/nonignored worktree files
+and all 323 archived sources (private-key headers, AWS access IDs, GitHub/OpenAI
+token shapes and credential-bearing HTTP URLs only; not exhaustive). Runtime/v1,
+permanent fixtures, source bundle, dependencies and Makefile are unchanged; diff
+checks pass. No remote refresh or fresh remote divergence claim. Keep this section
+local; no push, tag, release, deployment or later phase.
 
 ## Preserved SBUnix source bytes — 2026-11-15
 
