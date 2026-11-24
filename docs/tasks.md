@@ -77,6 +77,10 @@
   the observed `oom_test` failure before accepting a kernel baseline.
 - [ ] Complete event v2 acceptance with an independent C checker on the verified
   SBUnix toolchain.
+- [x] Prepare an independent freestanding C canonical-v2 parser/hash checker;
+  exercise permanent bytes and malformed/boundary inputs on the host with
+  sanitizers, and compile against preserved RV64 headers. This is not target
+  execution/acceptance, an encoder or a segment checker; keep the writer gate closed.
 - [x] Freeze proposed event v2 bytes in Go/Python with three permanent vectors;
   keep ADR 0006 proposed until the independent C checker runs with SBUnix tooling.
 - [ ] Complete segment v2 acceptance with permanent fixtures, rotation, recovery,
@@ -430,3 +434,27 @@ Exact checks and retained evidence are in [project state](project-state.md).
 Target linking/clean rebuilding, baseline investigation, independent target C
 fixtures and all remaining v2 durability work stay unchecked. No Phase 1B work,
 push, tag, release or deployment.
+
+## Phase 2 prerequisite assessment and C preparation — 2026-11-24
+
+The November 24 gate cannot pass: Phase 1A remains incomplete and unpushed, so
+Phase 1B and Phase 2 cannot start. Revised gate dates are required after the missed
+November 5/13 gates. Started clean at `2b54ee4`, twenty ahead of cached origin/main;
+no remote refresh or current divergence claim. Preserved prior work and fixtures.
+
+Completed one Phase 1A preparatory section: an independent C canonical-v2
+parser/SHA-256 checker, host batch adapter and nine host tests. The tests use
+permanent event bytes and canonical bodies from permanent segment fixtures;
+malformed fields, every fixture truncation, Unicode, exact limits and hash-padding
+boundaries fail or pass as specified. All 38 Python tests plus Go formatting,
+nine Go packages, race detection and vet passed through `make check`. All nine C
+tests also pass under address/undefined-behavior sanitizers; C coverage is 100%
+lines/functions, 99.55% regions and 97.65% branches. No changed Go package exists.
+
+The actual 323-file supplied identity and offline source bundle still verify.
+The checker compiles against preserved SBUnix libc headers to an RV64 relocatable
+with unresolved compiler-generated `memcpy`. No target linker/execution, clean
+build or new QEMU run is claimed. Target C event/segment acceptance, the failing/
+incomplete prebuilt baseline investigation and remaining v2 durability work stay
+unchecked. Exact evidence and limitations are in [project state](project-state.md).
+Keep this checkpoint local; no later phase, push, tag, release or deployment.

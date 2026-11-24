@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-16 (America/New_York).
+Updated: 2026-11-24 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -25,8 +25,8 @@ entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
 superseded. The November 5 gate was missed; no push was attempted. Today's
-baseline-observation section started with a clean `main` at `64e874d`,
-nineteen ahead and zero behind cached `origin/main`. Remote state was not refreshed
+independent-C-checker section started with a clean `main` at `2b54ee4`,
+twenty ahead and zero behind cached `origin/main`. Remote state was not refreshed
 today; the last successful fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
 begun. Supplied SBUnix at `8aed0eb` and its separately identified local userspace
@@ -34,6 +34,62 @@ inputs are now preserved; target link/build support and independent C fixture
 acceptance remain incomplete. See the [source intake](sbunix-source-audit.md).
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
+
+## Independent C canonical fixture preparation — 2026-11-24
+
+Today is the Phase 2 gate, but Phase 1A remains incomplete and unpushed, preventing
+Phase 1B and Phase 2 from starting or passing. The November 5/13 gates were missed;
+revised gate dates are required. No alternate-date push or later-phase catch-up.
+Preserved all twenty local commits and the clean starting tree. No remote refresh;
+cached divergence is not a claim about current origin state.
+
+Added the independent [C canonical-v2 checker](../scripts/c/README.md), its host
+batch adapter and nine [host tests](../scripts/test_event_v2_c.py). C parses the
+versioned canonical layout and computes the domain-separated SHA-256 directly.
+It validates structural limits, IDs, enums, presence, positive counters/process,
+Unicode scalar encoding, payload references and sorted unique bounded attributes.
+It allocates no heap, changes no input and returns zero digest on errors. It does
+not verify history, blobs, segment framing, source identity or policy decisions.
+The batch adapter is test infrastructure, not the product CLI or a host channel.
+
+Tests consume all three permanent canonical fixtures and canonical bodies sliced
+directly from permanent segment fixtures, comparing their frozen hashes. They
+also cover every canonical fixture truncation, trailing bytes, malformed versions/
+enums/presence/lengths/UTF-8, all assigned enums, IDs and optional text boundaries,
+payload limits, attribute sorting/duplicates/exact byte budget, SHA-256 block and
+padding boundaries, integer extremes and bounded batch framing. No fixture or
+format was regenerated or changed. Host C is preparatory evidence only.
+
+Section validation:
+
+- `GOCACHE=/tmp/aegis-go-build-cache make check`: formatting, all nine Go packages,
+  race detection, vet and 38 Python tests passed. The first full run executed Go
+  normal/race tests; the final run reused cached Go results. Host C11 compilation
+  is now a documented requirement of `make check`; `CC` selects the compiler.
+- All nine new tests also passed with Homebrew Clang 22.1.7 AddressSanitizer and
+  UndefinedBehaviorSanitizer. LLVM instrumented host coverage for `event_v2.c`:
+  100% lines/functions, 99.55% regions, 97.65% branches. Evidence under
+  `/tmp/aegis-c-coverage-20261124-6g0skkw0`. No Go package changed for coverage.
+- The actual supplied checkout still matches all 323 pinned identities; offline
+  bundle verification passed. Compiled the final checker against preserved libc
+  headers in `/tmp/aegis-c-rv64-20261124-xxkm0o8e`, with the audited RV64/LP64 flags,
+  freestanding Clang and strict warnings. `llvm-readelf` confirms ELF64 little-endian
+  RISC-V relocatable; `llvm-nm` reports a compiler-generated unresolved `memcpy`.
+  No target link/execution, clean kernel build or QEMU acceptance was performed.
+- All 30 unique local Markdown file targets exist. A limited known-secret-pattern
+  scan found no matches in 127 tracked/nonignored worktree files, all 323 archived
+  sources and 266 reachable historical blobs: private-key headers, AWS access IDs,
+  GitHub/OpenAI token shapes and credential-bearing HTTP URLs only, not exhaustive.
+  Runtime/v1, all permanent fixtures, source bundle, dependencies and Makefile are
+  unchanged. Diff whitespace checks passed.
+
+Working target linker/clean rebuilding, independent target C event/segment fixture
+acceptance and investigation of the earlier failing/incomplete prebuilt baseline
+remain open. ADRs 0006/0007 stay proposed; the v2 writer prerequisite is unchanged.
+Durable numbered segments/rotation, safe blob publication, synchronized recovery
+and I/O fault tests, signed checkpoints and durable signed-state index publication
+are unfinished. Keep the passing section local; no push, tag, release, deployment
+or later phase. The November 24 Phase 2 gate cannot pass its prerequisites.
 
 ## Repeatable prebuilt baseline observation — 2026-11-16
 

@@ -48,7 +48,8 @@ See [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md).
 
 ## Local verification
 
-Requires Go 1.26 or newer and Python 3.10 or newer; no third-party dependencies.
+Requires Go 1.26 or newer, Python 3.10 or newer, and a host C11 compiler (`cc`,
+or set `CC`). The checks use standard libraries without third-party packages.
 From the repository root:
 
 ```sh
@@ -71,6 +72,9 @@ limits; a bounded fuzz pass does not complete the recorder or kernel gate.
 
 Python checks independent format vectors and the preserved
 [SBUnix source bundle](third_party/sbunix-source/README.md); it is not an SDK.
+It also compiles and exercises an independent [C event-v2 checker](scripts/c/README.md)
+on the host. Host tests and RV64 object compilation do not satisfy target fixture
+acceptance; the SBUnix build/link and execution prerequisite remains open.
 No network services or credentials are needed.
 
 ## Security model

@@ -123,3 +123,10 @@ SHA256(ASCII("AEGIS-EVENT-HASH-V2") || canonical_event_v2)
 V2 retains v1 limits for identifiers, optional strings, attributes, and payloads.
 No v2 segment writer may be merged until independent Go/C/Python fixtures are
 reviewed. Existing v1 fixtures are never regenerated to imitate v2.
+
+The independent [C canonical-v2 checker](../scripts/c/README.md) now consumes
+permanent bytes and verifies structural canonicality and domain-separated hashes
+in host tests. RV64 compilation against preserved SBUnix headers produces a
+relocatable object only. Target linking/execution, C encoding/segment checks and
+the documented Go/C/Python writer acceptance remain incomplete; ADR 0006 stays
+proposed. No fixture bytes or v1 format changed.

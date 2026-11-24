@@ -220,3 +220,20 @@ Observer tests exercise synthetic console parsing and ordinary child-process
 lifecycle only. They are not simulated SBUnix tests or enforcement evidence. Real
 QEMU observation is explicit and separate from `make check`; the known-failing
 baseline must never be relabeled as a passing automated kernel gate.
+
+## Independent C preparation — 2026-11-24
+
+The independent [C canonical event checker](../scripts/c/README.md) now passes
+host permanent-fixture and malformed/boundary tests, including sanitizers. Its
+core compiled with Clang 22.1.7, audited RV64/LP64/medany flags, `-ffreestanding
+-fno-builtin -nostdinc`, C11 and strict warnings against the preserved supplied
+`libc/include` in `/tmp/aegis-c-rv64-20261124-xxkm0o8e`. The source-only bundle was
+verified before extraction, and the original supplied checkout still matches all
+323 pinned identities. No supplied source was modified.
+
+`llvm-readelf` identifies ELF64 little-endian RISC-V relocatable; `llvm-nm` shows
+a compiler-generated `memcpy` reference. This is compile-only evidence. No working
+target linker, target executable/fixture execution, C segment checker, clean kernel
+rebuild or new QEMU result was established. Earlier failed/incomplete prebuilt
+observations remain unresolved. The Phase 1A writer prerequisite and proposed ADR
+statuses are unchanged; later phases still require complete/pushed Phase 1A.

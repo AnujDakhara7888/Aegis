@@ -58,8 +58,15 @@ be described as satisfying the v2 segment contract.
 
 The event v2 encoder/decoder and segment frame codec are implemented locally, but
 there is no v2 filesystem writer, segment rotation, synchronized recovery, signed
-incremental checkpoint, durably published v2 index, SQLite index, C vector checker,
-or kernel producer. CRC32C detects framing damage; it is not authentication.
+incremental checkpoint, durably published v2 index, SQLite index, target-executed
+C vector checker, or kernel producer. CRC32C detects framing damage; it is not authentication.
+
+An independent [C canonical-v2 checker](../scripts/c/README.md) now passes host
+fixture, malformed-input and boundary tests, including host sanitizers. It also
+compiles against preserved SBUnix headers to an RV64 relocatable object, still
+requiring linkage (including compiler-generated `memcpy`). This is not an encoder,
+C segment checker, target fixture execution, source rebuild or kernel acceptance.
+Host success does not satisfy the independent target C writer prerequisite.
 
 The read-only v2 cross-segment verifier checks supplied ordered images, global
 IDs, backward parents and source continuity. It does not discover files, validate
