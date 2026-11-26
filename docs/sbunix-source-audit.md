@@ -237,3 +237,21 @@ target linker, target executable/fixture execution, C segment checker, clean ker
 rebuild or new QEMU result was established. Earlier failed/incomplete prebuilt
 observations remain unresolved. The Phase 1A writer prerequisite and proposed ADR
 statuses are unchanged; later phases still require complete/pushed Phase 1A.
+
+## Independent C framing preparation — 2026-11-25
+
+The [C header/record decoders](../scripts/c/README.md#segment-frames) now pass host
+permanent-frame, truncation, mutation and boundary tests, including sanitizers.
+The actual supplied 323-file identity and offline bundle still match. A separate
+verified extraction under `/tmp/aegis-c-rv64-20261125-f9cv63bh` compiled the event
+and frame cores with Clang 22.1.7, RV64/LP64/medany, freestanding C11 and strict
+warnings against preserved libc headers. `llvm-readelf` confirms ELF64 little-endian
+RISC-V relocatables. The frame object references `aegis_check_event_v2`; the event
+object references compiler-generated `memcpy`. No executable was linked or run.
+
+No target linker was found in inspected LLVM/Homebrew locations. Complete C
+segment/run verification, independent target execution, clean rebuilding and the
+earlier failing/incomplete baseline investigation remain unresolved. No supplied
+source or prebuilt artifact changed, no new QEMU observation is claimed and no
+kernel feature was implemented. Phase 1A remains incomplete/unpushed; Phase 3's
+calendar window cannot waive prerequisites. Revised gate dates are required.

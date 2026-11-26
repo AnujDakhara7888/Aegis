@@ -87,3 +87,13 @@ unsupported even beside a partial record; strict verification/index building sti
 reject final truncation. See [crash recovery](../crash-recovery.md). This does not
 implement durable repair, authenticate checkpoint bounds, accept this ADR or waive
 the independent C/toolchain writer prerequisite.
+
+## Independent C framing preparation, 2026-11-25
+
+The [C frame decoders](../../scripts/c/README.md#segment-frames) independently
+check header magic/version/IDs/counters/CRC32C and record lengths/CRC32C/canonical
+bytes/stored hashes on the host. Permanent fixtures, every truncation and bit
+mutation, repaired-checksum attacks and exact consumed lengths are tested without
+fixture changes. These are individual-frame checks; whole-segment limits, run
+binding/history, target execution and complete C segment acceptance are unfinished.
+The ADR remains proposed and the independent target writer prerequisite is unchanged.

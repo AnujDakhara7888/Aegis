@@ -85,6 +85,11 @@
   keep ADR 0006 proposed until the independent C checker runs with SBUnix tooling.
 - [ ] Complete segment v2 acceptance with permanent fixtures, rotation, recovery,
   checkpoint details, and independent format verification.
+- [x] Prepare independent C header/record frame decoders with CRC32C, canonical
+  validation, stored-hash checks, exact consumption and zero failure outputs;
+  check permanent frames, every truncation/bit mutation and repaired-CRC attacks
+  on host with sanitizers, plus RV64 compile-only validation. Complete segment/run
+  verification and target execution remain required; the writer gate stays closed.
 - [x] Implement and test the proposed segment header, bounded record, CRC32C,
   strict event decode, event hash, run/sequence/source/chain, and truncation checks.
 - [x] Add three permanent segment fixtures independently constructed in Python;
@@ -458,3 +463,28 @@ build or new QEMU run is claimed. Target C event/segment acceptance, the failing
 incomplete prebuilt baseline investigation and remaining v2 durability work stay
 unchecked. Exact evidence and limitations are in [project state](project-state.md).
 Keep this checkpoint local; no later phase, push, tag, release or deployment.
+
+## Phase 3 prerequisite assessment and C framing — 2026-11-25 through 2026-11-26
+
+The Phase 3 calendar window cannot start: Phase 1A remains incomplete and unpushed,
+and the November 5/13/24 gates did not pass. Revised gate dates are required.
+Started clean at `fa03453`, twenty-one ahead of cached origin/main; no remote
+refresh or fresh divergence claim. Preserved earlier work and all frozen fixtures.
+Work began November 25 and finalized November 26 using Git's native commit date.
+
+Completed one Phase 1A preparatory section: independent C header/record frame
+decoders, a host adapter and ten host tests. Permanent bytes, exact consumption,
+every truncation/bit mutation, repaired checksums and boundary cases pass. All 48
+Python tests plus Go formatting, nine Go packages, race detection and vet pass
+through `make check` (Go tests cached). Ten new tests also pass under host address/
+undefined-behavior sanitizers; framing-core LLVM lines/functions/regions/branches
+are all 100%. No changed Go package exists for coverage.
+
+The supplied 323-file identity and offline bundle still verify. Both C cores
+compile against preserved SBUnix headers to RV64 relocatables; target linking/
+execution, clean rebuild, complete C segment/run verification and investigation
+of the failing/incomplete prebuilt baseline remain open. This is frame preparation,
+not segment/run or milestone acceptance. Exact evidence is in
+[project state](project-state.md). Writer/rotation/blobs/recovery/I/O faults/signed
+checkpoints/durable index remain incomplete. No later phase, push, tag, release or
+deployment; keep this checkpoint local.

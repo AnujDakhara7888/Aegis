@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-24 (America/New_York).
+Updated: 2026-11-26 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -25,8 +25,8 @@ entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
 superseded. The November 5 gate was missed; no push was attempted. Today's
-independent-C-checker section started with a clean `main` at `2b54ee4`,
-twenty ahead and zero behind cached `origin/main`. Remote state was not refreshed
+independent-C-frame section started with a clean `main` at `fa03453`,
+twenty-one ahead and zero behind cached `origin/main`. Remote state was not refreshed
 today; the last successful fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
 begun. Supplied SBUnix at `8aed0eb` and its separately identified local userspace
@@ -34,6 +34,68 @@ inputs are now preserved; target link/build support and independent C fixture
 acceptance remain incomplete. See the [source intake](sbunix-source-audit.md).
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
+
+## Independent C segment-frame preparation — 2026-11-25 through 2026-11-26
+
+The calendar window is Phase 3, but incomplete, unpushed Phase 1A remains the only
+permitted work. Work began November 25 and finalized November 26; the checkpoint
+uses Git's native current date. The November 5/13/24 gates could not pass; revised
+gate dates are required. Preserved all twenty-one local commits. No remote refresh
+or claim about current origin divergence, later-phase implementation or
+alternate-date push.
+
+Added independent [C header/record frame decoders](../scripts/c/README.md#segment-frames),
+a host-only batch adapter and ten [host tests](../scripts/test_segment_v2_c.py).
+Header checks cover magic/version, bounded run IDs, positive counters and CRC32C.
+Record checks cover bounded framing, CRC32C, C canonical validation and the stored
+domain-separated event hash. The API reads one frame, reports its consumed length,
+ignores trailing bytes and returns zero outputs on failure. No heap allocation,
+I/O, input mutation or fixture regeneration. Incomplete framing is distinct from
+complete corruption; neither result authorizes filesystem repair.
+
+Tests consume the frozen headers/records directly from all three permanent segment
+fixtures, checking exact consumption from full segments and trailing data. They
+check every frame truncation and single-bit mutation, repaired-CRC canonical/hash
+attacks, length/ID/counter/time limits, canonical hash-padding/attribute boundaries
+and malformed host batches. A deliberate contradictory-history control passes its
+individual frame check, documenting that this is not segment/run verification.
+Run binding, sequence/hash continuity, IDs/parents/sources, segment byte/record
+limits, blobs and checkpoints still require separate verification.
+
+Section validation:
+
+- `GOCACHE=/tmp/aegis-go-build-cache make check`: formatting, all nine Go packages,
+  race detection, vet and all 48 Python tests passed. Go normal/race results were
+  cached. No Go package changed for coverage.
+- All ten new tests passed with Clang 22.1.7 AddressSanitizer and UndefinedBehavior-
+  Sanitizer. LLVM host coverage for `segment_v2.c`: 100% lines, functions, regions
+  and branches (72 lines, 6 functions, 98 regions, 70 branches). Evidence:
+  `/tmp/aegis-c-frame-coverage-20261125-udh1a9k7`. Coverage is not exhaustive proof.
+- The actual supplied checkout still matches all 323 identities at `8aed0eb`;
+  offline source-bundle verification passes. In an isolated verified extraction,
+  both C cores compiled with Clang 22.1.7 and audited freestanding RV64/LP64/medany
+  flags against preserved libc headers. `llvm-readelf` confirms ELF64 little-endian
+  RISC-V relocatables; the frame object requires `aegis_check_event_v2` and the
+  event object still requires compiler-generated `memcpy`. Commands/object headers
+  are in `/tmp/aegis-c-rv64-20261125-f9cv63bh`.
+- No target linker was found in the inspected LLVM/Homebrew tool locations.
+  No target link/execution, clean kernel rebuild or new QEMU run is claimed;
+  the earlier failing/incomplete prebuilt baseline remains unresolved.
+
+All 34 unique local Markdown file targets exist. Limited known-secret-pattern scans
+found no matches in 131 tracked/nonignored worktree files, 323 archived sources and
+277 reachable historical blobs: private-key headers, AWS IDs, GitHub/OpenAI token
+shapes and credential-bearing HTTP URLs only, not exhaustive. Runtime/v1, all
+permanent fixtures, supplied source bundle, dependencies and existing build
+configuration are unchanged. Whitespace checks pass. The full milestone gate is
+not complete.
+
+Working target linking/clean rebuilding, baseline investigation and independent
+target C event plus complete-segment acceptance remain prerequisites. Then Phase
+1A still needs durable writer/rotation/blob publication, synchronized recovery/I/O
+fault tests, signed checkpoints and durable index publication. ADRs remain proposed
+and the writer gate stays closed. Keep this section local; no push, tag, release,
+deployment or later phase. Revised milestone gate dates are needed.
 
 ## Independent C canonical fixture preparation — 2026-11-24
 

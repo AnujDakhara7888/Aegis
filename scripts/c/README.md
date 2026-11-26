@@ -1,4 +1,4 @@
-# Independent C event-v2 fixture checker
+# Independent C v2 fixture checkers
 
 [event_v2.c](event_v2.c) independently parses the version-two layout from
 [the canonical specification](../../docs/canonical-encoding.md) and computes
@@ -56,3 +56,55 @@ linked or run. This is preparatory C work, not independent SBUnix fixture
 acceptance, an encoder, a segment checker, a clean source rebuild, kernel
 enforcement or a passing baseline. ADRs 0006/0007 remain proposed, and the v2
 writer gate stays closed until the documented target acceptance is complete.
+
+## Segment frames
+
+[segment_v2.c](segment_v2.c) independently checks the header and record framing
+in [the storage specification](../../docs/storage-format.md). Its bitwise CRC32C
+uses the reflected Castagnoli polynomial, initial/final XOR `0xffffffff`, and
+covers exactly the header prefix or record length-plus-body. Header checks include
+magic/version, bounded run-ID syntax and positive segment/sequence counters.
+Record checks include bounded lengths, CRC32C, canonical validation by the C event
+checker and equality of the stored domain-separated SHA-256. No Go/Python code is
+invoked by either C checker. No heap, filesystem or system calls are used.
+
+The [API](segment_v2.h) consumes one frame at the start of a readable byte span;
+trailing bytes are ignored. Success reports the exact consumed length and, for
+records, digest. Invalid or incomplete frames return zero outputs. Short framing
+returns `TRUNCATED`; an already available invalid length/version returns `INVALID`
+before missing later bytes. A complete checksum/canonical/hash failure is invalid.
+Neither result authorizes recovery or truncation of a file. Callers supply disjoint
+input/output storage and must validate whole-run context separately.
+
+[segment_v2_host.c](segment_v2_host.c) is a host-only batch test adapter. Each
+request is ASCII `H` or `R`, u32 big-endian byte count, then bytes; each response is
+`OK consumed_length [record_hash]`, `INVALID` or `TRUNCATED`. Inputs are bounded at
+128 KiB + 41 bytes. Framing/I/O errors exit 2, violated output/input invariants exit
+3. This private test protocol is not the product CLI or kernel-host channel.
+
+```sh
+python3 -m unittest discover -s scripts -p test_segment_v2_c.py -v
+CC=/opt/homebrew/opt/llvm/bin/clang \
+AEGIS_C_TEST_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' \
+python3 -m unittest discover -s scripts -p test_segment_v2_c.py -v
+# With the same verified SBUNIX_COPY and RV64 flags as the event compile above:
+/opt/homebrew/opt/llvm/bin/clang --target=riscv64-unknown-elf \
+  -march=rv64imac_zicsr_zifencei -mabi=lp64 -mcmodel=medany \
+  -std=c11 -ffreestanding -fno-builtin -nostdinc -Wall -Wextra -Werror \
+  -pedantic -O2 -I"$SBUNIX_COPY/libc/include" \
+  -c scripts/c/segment_v2.c -o /tmp/aegis-segment-v2.o
+```
+
+Ten host tests run in `make check`: permanent bytes and consumed boundaries,
+every frame truncation and single-bit change, repaired-CRC attacks against event
+bytes/hashes, length/ID/counter/time boundaries, canonical padding/attribute limits,
+trailing-frame independence and malformed adapter framing. Generated cases use
+Python's independent framing/CRC/hash oracle; permanent fixtures are never changed.
+
+These are frame decoders, not a segment/run verifier. They do not establish run
+binding, sequence/chain continuity, parent existence, ID uniqueness, source
+continuity, whole-segment byte/record limits, blob integrity, signed checkpoints,
+durability or source authenticity. A test deliberately accepts an individually
+valid record with contradictory history to preserve this distinction. Target
+linking/execution and independent complete-segment acceptance remain unfinished;
+host tests and RV64 relocatables do not satisfy the writer prerequisite.
