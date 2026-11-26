@@ -88,8 +88,14 @@
 - [x] Prepare independent C header/record frame decoders with CRC32C, canonical
   validation, stored-hash checks, exact consumption and zero failure outputs;
   check permanent frames, every truncation/bit mutation and repaired-CRC attacks
-  on host with sanitizers, plus RV64 compile-only validation. Complete segment/run
+  on host with sanitizers, plus RV64 compile-only validation. Target segment/run
   verification and target execution remain required; the writer gate stays closed.
+- [x] Prepare independent C whole-segment verification with header-bound run,
+  recorder/hash continuity, local ID/source checks, exact 16 MiB/10,000-record
+  limits and caller-bounded scratch; test permanent bytes/cuts, rehashed history,
+  counter/capacity exhaustion and partial tails with host sanitizers. Compile
+  against preserved RV64 headers; target execution and cross-segment C checks
+  remain incomplete, and the writer prerequisite stays closed.
 - [x] Implement and test the proposed segment header, bounded record, CRC32C,
   strict event decode, event hash, run/sequence/source/chain, and truncation checks.
 - [x] Add three permanent segment fixtures independently constructed in Python;
@@ -488,3 +494,27 @@ not segment/run or milestone acceptance. Exact evidence is in
 [project state](project-state.md). Writer/rotation/blobs/recovery/I/O faults/signed
 checkpoints/durable index remain incomplete. No later phase, push, tag, release or
 deployment; keep this checkpoint local.
+
+## Phase 1A whole-segment C preparation — 2026-11-26
+
+Stayed in incomplete, unpushed Phase 1A despite the Phase 3 calendar window.
+Started clean at `421a475`, twenty-two ahead of cached origin/main; no remote
+refresh or current remote-divergence claim. November 5/13/24 gates could not pass;
+revised gate dates are required, with no alternate-date push or later-phase start.
+
+Added C whole-segment verification, borrowed validated event link fields, a host
+adapter and eleven tests. Permanent segments/every cut, rehashed history attacks,
+source lifetimes, counter/scratch exhaustion, partial tails and exact 16 MiB/
+10,000-record boundaries pass. `make check` passed all nine Go packages/race, vet,
+formatting and 59 Python tests (Go results cached). All 30 C-focused tests passed
+host address/undefined-behavior sanitizers. Segment-core LLVM host coverage is
+100% lines/functions/regions/branches; event-core lines/functions 100%, regions
+99.57%, branches 97.70%. No changed Go package exists for coverage.
+
+Both C cores compile to RV64 relocatables against preserved SBUnix headers;
+supplied identities/offline bundle still verify. Linking, target event/segment
+execution, complete-run C checks, clean rebuild and failing/incomplete baseline
+investigation remain open. Writer/rotation/blobs/recovery/I/O faults/checkpoints/
+durable index remain incomplete; writer gate is closed. Exact evidence and scope
+are in [project state](project-state.md). Keep this checkpoint local; no later
+phase, push, tag, release or deployment.

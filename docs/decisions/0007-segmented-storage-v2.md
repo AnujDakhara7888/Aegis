@@ -97,3 +97,14 @@ mutation, repaired-checksum attacks and exact consumed lengths are tested withou
 fixture changes. These are individual-frame checks; whole-segment limits, run
 binding/history, target execution and complete C segment acceptance are unfinished.
 The ADR remains proposed and the independent target writer prerequisite is unchanged.
+
+## Independent C whole-segment preparation, 2026-11-26
+
+The [whole-segment checker](../../scripts/c/README.md#whole-segments) now validates
+internal run/sequence/hash continuity, ID uniqueness, source continuity and exact
+segment limits using caller-bounded scratch. Permanent bytes/cuts, repaired-history
+attacks, partial tails, counter/capacity exhaustion and both exact limits pass host
+tests and sanitizers. Both cores compile against preserved SBUnix RV64 headers,
+still requiring linkage. Cross-segment/parent/blob/signed-state checks and target
+execution are not implemented by this section. This ADR remains proposed and the
+independent target C writer prerequisite stays closed.

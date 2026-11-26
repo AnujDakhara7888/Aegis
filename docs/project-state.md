@@ -25,8 +25,8 @@ entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
 superseded. The November 5 gate was missed; no push was attempted. Today's
-independent-C-frame section started with a clean `main` at `fa03453`,
-twenty-one ahead and zero behind cached `origin/main`. Remote state was not refreshed
+independent-C-whole-segment section started with a clean `main` at `421a475`,
+twenty-two ahead and zero behind cached `origin/main`. Remote state was not refreshed
 today; the last successful fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
 begun. Supplied SBUnix at `8aed0eb` and its separately identified local userspace
@@ -34,6 +34,69 @@ inputs are now preserved; target link/build support and independent C fixture
 acceptance remain incomplete. See the [source intake](sbunix-source-audit.md).
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
+
+## Independent C whole-segment preparation — 2026-11-26
+
+The actual America/New_York calendar window is Phase 3; work remains in earliest
+incomplete, unpushed Phase 1A. The November 5/13/24 gates could not pass their
+prerequisites; revised gate dates are required. Preserved all twenty-two local
+commits, v1 behavior and permanent fixtures. No remote refresh or fresh divergence
+claim, later-phase implementation or alternate-date push.
+
+Added [C whole-segment verification](../scripts/c/README.md#whole-segments), a
+host-only adapter and eleven [host tests](../scripts/test_segment_verify_c.py).
+Alongside independent C frame/canonical/CRC/hash checks, it checks header-bound
+run/recorder/hash continuity, local event-ID uniqueness, exact source lifetimes
+and source sequences, and the 16 MiB/10,000-record limits. Scratch capacity is
+caller-supplied; exhausted capacity fails closed. Bounded quadratic comparisons,
+borrowed input spans, no heap/I/O/input mutation, and zero count/hash on errors.
+Event validation now exposes borrowed link fields only after complete canonical
+validation; existing C event/frame interfaces remain supported.
+
+Tests consume all three permanent fixtures directly and check every segment-byte
+cut, valid retained prefixes, rehashed/rechecksummed semantic attacks, interleaved
+source enum/instance lifetimes (including NUL and Unicode bytes), counter and
+scratch exhaustion/reuse, complete corruption before partial tails, and exact
+byte/record limits. Controls explicitly accept external parents, unavailable blobs,
+arbitrary prior anchors and deleted valid suffixes: this is single-segment context,
+not cross-segment, parent/blob/signature verification, source authentication or
+repair authorization. No frozen format or fixture was changed.
+
+Section validation:
+
+- `GOCACHE=/tmp/aegis-go-build-cache make check` passed formatting, all nine Go
+  packages, race detection, vet and all 59 Python tests. Normal/race Go results
+  were cached. No Go package changed for coverage.
+- All 30 C-focused tests passed Clang 22.1.7 AddressSanitizer/UndefinedBehavior-
+  Sanitizer. LLVM host coverage: `segment_v2.c` 100% lines/functions/regions/branches
+  (136/10/164/114); `event_v2.c` 100% lines/functions, 99.57% regions, 97.70%
+  branches. Evidence: `/tmp/aegis-c-segment-coverage-20261126-ngqnoapb`.
+  Coverage is regression evidence, not exhaustive proof.
+- Supplied checkout identities still match all 323 files at `8aed0eb`; offline
+  bundle verification passes. Both final C cores compiled in an isolated verified
+  source extraction using Clang 22.1.7, RV64/LP64/medany, freestanding C11 and
+  strict warnings. ELF headers confirm little-endian 64-bit RISC-V relocatables.
+  Event core requires `memcpy`/`memset`; segment core requires
+  `aegis_check_event_v2_links` and `memcpy`. Evidence:
+  `/tmp/aegis-c-rv64-20261126-3_5h26hy`.
+- No target linker was found in inspected LLVM/Homebrew/Downloads locations.
+  No target link/execution, clean SBUnix rebuild or new QEMU result is claimed.
+  The previous failing/incomplete prebuilt baseline remains unresolved.
+
+All 36 unique local Markdown file targets exist. Limited known-secret-pattern
+scans found no matches in 133 tracked/nonignored worktree files, 323 archived
+sources and 287 reachable historical blobs (private-key headers, AWS IDs,
+GitHub/OpenAI token shapes and credential-bearing HTTP URLs only; not exhaustive).
+Go/runtime/v1, all permanent fixtures, the source bundle, dependencies and build
+configuration are unchanged. Diff whitespace checks pass. This section does not
+complete the full milestone gate.
+
+Working target linking/clean rebuilding, baseline investigation and independent
+target C event/segment acceptance remain prerequisites. Complete-run C context
+also remains open. Then Phase 1A needs durable writer/rotation/blobs, synchronized
+append/recovery/I/O faults, signed checkpoints and durable index publication.
+ADRs remain proposed; writer gate stays closed. Keep the passing section local;
+no push, tag, release, deployment or later phase. Revised gate dates are needed.
 
 ## Independent C segment-frame preparation — 2026-11-25 through 2026-11-26
 

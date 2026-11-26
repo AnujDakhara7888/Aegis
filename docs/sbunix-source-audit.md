@@ -238,6 +238,24 @@ rebuild or new QEMU result was established. Earlier failed/incomplete prebuilt
 observations remain unresolved. The Phase 1A writer prerequisite and proposed ADR
 statuses are unchanged; later phases still require complete/pushed Phase 1A.
 
+## Independent C whole-segment preparation — 2026-11-26
+
+The [whole-segment C checker](../scripts/c/README.md#whole-segments) now passes
+host permanent-byte, semantic-history, truncation, counter/scratch and exact-limit
+tests, including host sanitizers. It has single-segment context only, with no
+parent/blob/signed-state checks. Both final cores compiled against verified
+extracted SBUnix libc headers to ELF64 little-endian RV64 relocatables with
+Clang 22.1.7, audited RV64/LP64/medany flags and strict warnings. Event core has
+unresolved compiler-generated `memcpy`/`memset`; segment core requires `memcpy`
+and `aegis_check_event_v2_links`. Commands/headers are recorded under
+`/tmp/aegis-c-rv64-20261126-3_5h26hy`.
+
+The supplied 323-file checkout identity and offline source bundle still verify.
+No target linker was found in inspected LLVM/Homebrew/Downloads locations. No
+target executable, fixture execution, clean source rebuild or QEMU rerun is
+claimed. Host preparation does not resolve target acceptance or the previously
+failing/incomplete prebuilt baseline. Phase 1A and the writer gate stay incomplete.
+
 ## Independent C framing preparation — 2026-11-25
 
 The [C header/record decoders](../scripts/c/README.md#segment-frames) now pass host

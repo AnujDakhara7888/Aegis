@@ -62,8 +62,9 @@ enum aegis_frame_v2_status aegis_check_header_v2(
     return AEGIS_FRAME_V2_OK;
 }
 
-enum aegis_frame_v2_status aegis_check_record_v2(
-    const uint8_t *data, size_t size, size_t *consumed, uint8_t digest[32])
+static enum aegis_frame_v2_status check_record(
+    const uint8_t *data, size_t size, size_t *consumed, uint8_t digest[32],
+    struct aegis_event_v2_links *links)
 {
     size_t body, total;
     uint8_t computed[32];
@@ -79,11 +80,87 @@ enum aegis_frame_v2_status aegis_check_record_v2(
     if (size < total)
         return AEGIS_FRAME_V2_TRUNCATED;
     if (crc32c(data, total - 4) != u32(data + total - 4) ||
-        !aegis_check_event_v2(data + 4, body - 32, computed) ||
+        !aegis_check_event_v2_links(data + 4, body - 32, computed, links) ||
         !equal(computed, data + 4 + body - 32, 32))
         return AEGIS_FRAME_V2_INVALID;
     for (size_t i = 0; i < 32; ++i)
         digest[i] = computed[i];
     *consumed = total;
+    return AEGIS_FRAME_V2_OK;
+}
+
+enum aegis_frame_v2_status aegis_check_record_v2(
+    const uint8_t *data, size_t size, size_t *consumed, uint8_t digest[32])
+{
+    struct aegis_event_v2_links links;
+    return check_record(data, size, consumed, digest, &links);
+}
+
+static uint64_t u64(const uint8_t *p)
+{
+    return ((uint64_t)u32(p) << 32) | u32(p + 4);
+}
+
+static int same_text(const uint8_t *a, size_t a_size, const uint8_t *b, size_t b_size)
+{
+    return a_size == b_size && equal(a, b, a_size);
+}
+
+enum aegis_frame_v2_status aegis_check_segment_v2(
+    const uint8_t *data, size_t size,
+    struct aegis_event_v2_links *scratch, size_t capacity,
+    size_t *count, uint8_t terminal_hash[32])
+{
+    size_t offset, run_size, n = 0;
+    const uint8_t *previous;
+    uint64_t sequence;
+    uint8_t digest[32];
+    enum aegis_frame_v2_status status;
+    *count = 0;
+    for (size_t i = 0; i < 32; ++i)
+        terminal_hash[i] = 0;
+    if (size > AEGIS_SEGMENT_V2_MAX)
+        return AEGIS_FRAME_V2_INVALID;
+    status = aegis_check_header_v2(data, size, &offset);
+    if (status != AEGIS_FRAME_V2_OK)
+        return status;
+    run_size = u32(data + 18);
+    sequence = u64(data + 22 + run_size + 4);
+    previous = data + 22 + run_size + 12;
+    while (offset < size) {
+        size_t consumed;
+        struct aegis_event_v2_links links;
+        int source_seen = 0;
+        if (n >= AEGIS_SEGMENT_V2_RECORDS || n >= capacity)
+            return AEGIS_FRAME_V2_INVALID;
+        status = check_record(data + offset, size - offset, &consumed, digest, &links);
+        if (status != AEGIS_FRAME_V2_OK)
+            return status;
+        if (!same_text(links.run_id, links.run_size, data + 22, run_size) ||
+            links.recorder_sequence != sequence || !equal(links.previous_hash, previous, 32))
+            return AEGIS_FRAME_V2_INVALID;
+        for (size_t j = n; j > 0; --j) {
+            const struct aegis_event_v2_links *prior = scratch + j - 1;
+            if (same_text(links.event_id, links.event_size, prior->event_id, prior->event_size))
+                return AEGIS_FRAME_V2_INVALID;
+            if (!source_seen && links.source == prior->source &&
+                same_text(links.source_instance, links.source_size,
+                          prior->source_instance, prior->source_size)) {
+                if (prior->source_sequence == UINT64_MAX ||
+                    links.source_sequence != prior->source_sequence + 1)
+                    return AEGIS_FRAME_V2_INVALID;
+                source_seen = 1;
+            }
+        }
+        scratch[n++] = links;
+        previous = data + offset + consumed - 36;
+        offset += consumed;
+        if (sequence == UINT64_MAX && offset < size)
+            return AEGIS_FRAME_V2_INVALID;
+        ++sequence;
+    }
+    *count = n;
+    for (size_t i = 0; i < 32; ++i)
+        terminal_hash[i] = previous[i];
     return AEGIS_FRAME_V2_OK;
 }

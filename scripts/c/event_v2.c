@@ -138,11 +138,12 @@ static void optional_text(struct reader *r)
         (void)text(r, 1, 256);
 }
 
-static int canonical(const uint8_t *data, size_t size)
+static int canonical(const uint8_t *data, size_t size, struct aegis_event_v2_links *links)
 {
     static const uint8_t domain[] = "AEGIS-EVENT-V2";
     struct reader r = {data, size, 0, 1};
-    struct text event, parent, last = {0, 0};
+    struct text run, event, source, parent, last = {0, 0};
+    struct aegis_event_v2_links parsed = {0};
     const uint8_t *prefix;
     uint64_t count, payload;
     size_t total = 0;
@@ -157,16 +158,20 @@ static int canonical(const uint8_t *data, size_t size)
             return 0;
     if (number(&r, 2) != 2 || number(&r, 2) != 2)
         return 0;
-    (void)identifier(&r); /* run */
+    run = identifier(&r);
     event = identifier(&r);
     if (present(&r)) {
         parent = identifier(&r);
         if (r.ok && compare(event, parent) == 0)
             return 0;
     }
-    enumeration(&r, 7);                   /* source */
-    (void)text(&r, 1, 256);               /* source lifetime */
-    if (!number(&r, 8) || !number(&r, 8)) /* source/recorder sequence */
+    parsed.source = (uint16_t)number(&r, 2);
+    if (!parsed.source || parsed.source > 7)
+        return 0;
+    source = text(&r, 1, 256);
+    parsed.source_sequence = number(&r, 8);
+    parsed.recorder_sequence = number(&r, 8);
+    if (!parsed.source_sequence || !parsed.recorder_sequence)
         return 0;
     enumeration(&r, 25);               /* kind */
     enumeration(&r, 5);                /* phase */
@@ -192,7 +197,7 @@ static int canonical(const uint8_t *data, size_t size)
     enumeration(&r, 7); /* effect */
     enumeration(&r, 6); /* replay */
     optional_text(&r);  /* idempotency */
-    (void)take(&r, 32); /* predecessor */
+    parsed.previous_hash = take(&r, 32);
     count = number(&r, 4);
     if (!r.ok || count > 32)
         return 0;
@@ -206,7 +211,16 @@ static int canonical(const uint8_t *data, size_t size)
             return 0;
         last = key;
     }
-    return r.ok && r.offset == r.size;
+    if (!r.ok || r.offset != r.size)
+        return 0;
+    parsed.run_id = run.data;
+    parsed.run_size = run.size;
+    parsed.event_id = event.data;
+    parsed.event_size = event.size;
+    parsed.source_instance = source.data;
+    parsed.source_size = source.size;
+    *links = parsed;
+    return 1;
 }
 
 /* SHA-256 compression uses unsigned arithmetic, explicit endian loads, and a
@@ -279,7 +293,8 @@ static void update(struct sha256 *s, const uint8_t *data, size_t size)
     }
 }
 
-int aegis_check_event_v2(const uint8_t *data, size_t size, uint8_t digest[32])
+int aegis_check_event_v2_links(const uint8_t *data, size_t size,
+                             uint8_t digest[32], struct aegis_event_v2_links *links)
 {
     static const uint8_t domain[] = "AEGIS-EVENT-HASH-V2";
     const uint8_t marker = 0x80, zero = 0;
@@ -292,7 +307,8 @@ int aegis_check_event_v2(const uint8_t *data, size_t size, uint8_t digest[32])
                        0};
     for (size_t i = 0; i < 32; ++i)
         digest[i] = 0;
-    if (!canonical(data, size))
+    *links = (struct aegis_event_v2_links){0};
+    if (!canonical(data, size, links))
         return 0;
     update(&s, domain, sizeof(domain) - 1);
     update(&s, data, size);
@@ -306,4 +322,10 @@ int aegis_check_event_v2(const uint8_t *data, size_t size, uint8_t digest[32])
     for (unsigned i = 0; i < 32; ++i)
         digest[i] = (uint8_t)(s.h[i / 4] >> (24 - 8 * (i % 4)));
     return 1;
+}
+
+int aegis_check_event_v2(const uint8_t *data, size_t size, uint8_t digest[32])
+{
+    struct aegis_event_v2_links links;
+    return aegis_check_event_v2_links(data, size, digest, &links);
 }

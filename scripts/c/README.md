@@ -51,9 +51,9 @@ Compile-only RV64 check, using a separately extracted, verified source bundle
 ```
 
 The observed object is ELF64 little-endian RISC-V relocatable, with a compiler-
-generated `memcpy` reference still requiring linkage. No target executable was
+generated `memcpy` and `memset` references still requiring linkage. No target executable was
 linked or run. This is preparatory C work, not independent SBUnix fixture
-acceptance, an encoder, a segment checker, a clean source rebuild, kernel
+acceptance, an encoder, a clean source rebuild, kernel
 enforcement or a passing baseline. ADRs 0006/0007 remain proposed, and the v2
 writer gate stays closed until the documented target acceptance is complete.
 
@@ -101,10 +101,70 @@ bytes/hashes, length/ID/counter/time boundaries, canonical padding/attribute lim
 trailing-frame independence and malformed adapter framing. Generated cases use
 Python's independent framing/CRC/hash oracle; permanent fixtures are never changed.
 
-These are frame decoders, not a segment/run verifier. They do not establish run
+The individual-frame APIs do not establish run
 binding, sequence/chain continuity, parent existence, ID uniqueness, source
 continuity, whole-segment byte/record limits, blob integrity, signed checkpoints,
 durability or source authenticity. A test deliberately accepts an individually
 valid record with contradictory history to preserve this distinction. Target
-linking/execution and independent complete-segment acceptance remain unfinished;
+linking/execution and independent target complete-segment acceptance remain unfinished;
 host tests and RV64 relocatables do not satisfy the writer prerequisite.
+
+## Whole segments
+
+`aegis_check_segment_v2` in [segment_v2.c](segment_v2.c) verifies a supplied complete
+segment against its own header. Alongside framing/canonical/hash validation, it
+checks run binding, contiguous recorder sequences, predecessor links, unique event
+IDs and source sequence continuity keyed by both source enum and exact instance
+bytes. The first sequence of each source in this segment may be any positive
+value; subsequent observations must advance by one, including across interleaved
+sources. The byte and record maxima are exactly 16 MiB and 10,000. A final event
+may use `UINT64_MAX`; extra bytes after recorder exhaustion are invalid. Complete
+invalid history takes precedence over a later incomplete suffix.
+
+The caller supplies scratch capacity in `struct aegis_event_v2_links` entries,
+separate from input and result storage. No heap, I/O or input mutation occurs.
+Scratch holds borrowed pointers into validated input and may be overwritten even
+on failure; it is never an authoritative result. Insufficient capacity fails
+closed. Capacity zero permits only a header-only segment and a null scratch pointer.
+Success returns count and terminal hash (header predecessor when empty). All
+failures return zero count/hash; `TRUNCATED` never authorizes repair. ID/source
+comparisons are quadratic, bounded by 49,995,000 prior-entry visits. No throughput
+or suitability for kernel-stack allocation is claimed. Size scratch explicitly
+using `sizeof(struct aegis_event_v2_links)` and keep input quiescent throughout.
+
+The C event parser now exposes borrowed run/event/source/sequence/predecessor
+fields through `aegis_check_event_v2_links`, after complete canonical validation.
+Its digest and link fields are zero on failure; existing event/frame interfaces
+remain supported. The host event adapter checks both event APIs agree.
+
+[segment_verify_host.c](segment_verify_host.c) accepts repeated u32 big-endian
+scratch capacities, u32 byte counts, and segment bytes. It returns
+`OK record_count terminal_hash`, `INVALID` or `TRUNCATED`. It caps capacity at
+10,000 and input at 16 MiB + 1 (so the oversized case reaches the checker).
+Exit 2 means malformed adapter framing/I/O; exit 3 means input/output or scratch
+boundary invariants failed. Static adapter buffers are host test infrastructure.
+This is not a product CLI or authenticated kernel channel.
+
+```sh
+python3 -m unittest discover -s scripts -p test_segment_verify_c.py -v
+CC=/opt/homebrew/opt/llvm/bin/clang \
+AEGIS_C_TEST_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' \
+python3 -m unittest discover -s scripts -p '*_c.py' -v
+```
+
+Eleven new tests run in `make check`. They consume all permanent segment bytes and
+every fixture byte cut, rehashed semantic failures, interleaved/embedded-NUL/Unicode
+source lifetimes, counter exhaustion, scratch exhaustion/reuse, retained corruption
+beside partial tails, and exact byte/record boundaries. Frozen fixtures are never
+regenerated. Generated stress images supplement them using the independent Python
+encoder/hash/CRC oracle. The explicit context control accepts a standalone segment
+with an external parent, unavailable blob and arbitrary prior anchor: those checks
+require complete-run/blob/signature verification. Valid suffix deletion remains
+undetectable without a trusted terminal anchor.
+
+Both cores compile against preserved SBUnix headers to RV64 relocatables. The
+segment core requires `aegis_check_event_v2_links` and compiler-generated `memcpy`;
+the event core requires compiler-generated `memcpy`/`memset`. Linking, target
+execution, complete-run C checks, clean SBUnix rebuilding and the failing prebuilt
+baseline investigation remain open. These host checks do not accept ADRs 0006/0007
+or open the v2 writer gate.
