@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-26 (America/New_York).
+Updated: 2026-11-29 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -24,7 +24,7 @@ The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
-superseded. The November 5 gate was missed; no push was attempted. Today's
+superseded. The November 5 gate was missed; no push was attempted. The November 26
 independent-C-whole-segment section started with a clean `main` at `421a475`,
 twenty-two ahead and zero behind cached `origin/main`. Remote state was not refreshed
 today; the last successful fetch was November 5.
@@ -1084,3 +1084,38 @@ go test -timeout=30s -coverprofile=/tmp/aegis-phase1a-indexv2-coverage.out ./int
 
 Checks create temporary test keys only; they do not start a service or contact a
 model. The checkpoint commit uses the normal current Git author/committer dates.
+
+
+## Repeatable RV64 compile probes — 2026-11-29
+
+Calendar Phase 3 remains gated by incomplete/unpushed Phase 1A. Started clean at
+`7160e79`, twenty-three ahead of cached origin/main; no remote refresh. Concurrent
+C run-verifier edits appeared during this run and were preserved, excluded from
+this section's checkpoint. Revised gate dates remain required; no later phase or
+alternate-date push is permitted.
+
+Added the [compile-only runner](sbunix-compile-probes.md) and seven failure/evidence
+tests. It validates the exact bundle bytes extracted, snapshots compiled project
+inputs, records commands/tool/input/object identities and diagnostics, checks RV64
+ELF headers, rejects existing output and preserves failed evidence. No source/build
+script, linker or target binary is executed. The initial strict-C11 ABI probe failed
+on GNU syntax in supplied kernel headers; the ABI probe now explicitly uses GNU
+C11, while both checker cores retain strict C11/pedantic warnings as errors.
+
+Real Clang 22.1.7 produced all three objects in
+`/tmp/aegis-rv64-probes-20261129-final`; evidence identifies the exact concurrent C
+input snapshots used. This is compile-only evidence, not acceptance of those
+uncommitted edits. The supplied checkout still matches all 323 pinned identities.
+No target linker was found in inspected Homebrew LLVM/RISC-V executable locations.
+No link, target execution, clean source rebuild or new QEMU observation is claimed.
+The failing/incomplete prebuilt baseline and target fixture acceptance stay open.
+
+Section validation: seven new runner tests passed.
+`GOCACHE=/tmp/aegis-go-build-cache make check` passed formatting, all nine Go
+packages/race, vet and 66 Python tests (Go normal/race results cached).
+All 38 local Markdown file targets exist. Limited known-pattern scans found no
+secrets in 138 worktree files; this is not exhaustive detection. No Go package
+changed for coverage. Frozen formats, v1,
+permanent fixtures, source bundle, dependencies and Makefile are unchanged by this
+section. Phase 1A writer/rotation/blobs/recovery/I/O faults/signed checkpoints/durable
+index remain unfinished. Keep this checkpoint local; no push/tag/release/deployment.

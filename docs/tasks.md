@@ -518,3 +518,20 @@ investigation remain open. Writer/rotation/blobs/recovery/I/O faults/checkpoints
 durable index remain incomplete; writer gate is closed. Exact evidence and scope
 are in [project state](project-state.md). Keep this checkpoint local; no later
 phase, push, tag, release or deployment.
+
+
+## Repeatable RV64 compile preparation — 2026-11-29
+
+- [x] Automate verified-source ABI/event/segment compile-only probes, preserving
+  tool/input/object identities, diagnostics and failed evidence in a fresh private
+  directory; reject output collisions and incorrect RV64 ELF headers.
+- [x] Test corruption-before-execution, command/snapshot/scope contracts, tool
+  mutation, missing tools/objects, compiler failure/timeouts and wrong ABI headers.
+- [x] Run actual Clang 22.1.7 probes against preserved supplied headers; all three
+  relocatables pass. See [scope and reproduction](sbunix-compile-probes.md) and
+  [project evidence](project-state.md). Preserve concurrent C edits separately.
+- [ ] Resolve target linking, clean source rebuild, failing baseline and target C
+  fixture acceptance before the Phase 1A writer prerequisite can open.
+
+Phase 1A remains incomplete/unpushed despite the Phase 3 calendar window. Revised
+gate dates are needed; no alternate-date push or later-phase work is authorized.
