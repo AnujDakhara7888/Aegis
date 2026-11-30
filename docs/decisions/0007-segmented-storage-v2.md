@@ -108,3 +108,14 @@ tests and sanitizers. Both cores compile against preserved SBUnix RV64 headers,
 still requiring linkage. Cross-segment/parent/blob/signed-state checks and target
 execution are not implemented by this section. This ADR remains proposed and the
 independent target C writer prerequisite stays closed.
+
+
+## Independent C complete-run preparation, 2026-11-29
+
+The [C run checker](../../scripts/c/README.md#complete-runs) now verifies expected
+run/header continuity and global IDs, backward parents and source lifetimes across
+supplied ordered images. Host frozen-byte, partition, semantic-attack, truncation,
+capacity and exact-limit checks supplement single-segment tests. No format/fixture
+was changed. Target linking/execution, blob/signature verification and durability
+are not established by this section; this ADR remains proposed and the independent
+target C writer prerequisite stays closed.

@@ -9,8 +9,8 @@
 /* Borrowed spans into a successfully validated event, valid while input remains
  * unchanged. History checks belong to the segment/run caller. */
 struct aegis_event_v2_links {
-    const uint8_t *run_id, *event_id, *source_instance, *previous_hash;
-    size_t run_size, event_size, source_size;
+    const uint8_t *run_id, *event_id, *source_instance, *previous_hash, *parent_id;
+    size_t run_size, event_size, source_size, parent_size;
     uint64_t source_sequence, recorder_sequence;
     uint16_t source;
 };

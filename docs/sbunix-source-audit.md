@@ -273,3 +273,24 @@ earlier failing/incomplete baseline investigation remain unresolved. No supplied
 source or prebuilt artifact changed, no new QEMU observation is claimed and no
 kernel feature was implemented. Phase 1A remains incomplete/unpushed; Phase 3's
 calendar window cannot waive prerequisites. Revised gate dates are required.
+
+
+## Independent C complete-run preparation — 2026-11-29
+
+The [C complete-run checker](../scripts/c/README.md#complete-runs) now passes host
+permanent-run/cut, partition, global history, scratch and exact-limit tests, with
+host sanitizers. Both final cores compiled against verified preserved libc headers
+to ELF64 little-endian RV64/LP64 relocatables with audited freestanding medany flags
+and strict C11 warnings as errors. Event requires `memcpy`/`memset`; segment requires
+`aegis_check_event_v2_links`/`memcpy`. Commands/headers are in
+`/tmp/aegis-c-run-rv64-20261129-qp7pye78`. The separately committed
+[compile runner](sbunix-compile-probes.md) also passed on final ABI/event/segment
+inputs, preserving objects and identities in `/tmp/aegis-rv64-run-checker-20261129`.
+
+All 323 supplied checkout identities and the source-only bundle still verify.
+No target linker was found in inspected LLVM/Homebrew/Rust/Downloads paths.
+No linking, target fixture execution, clean rebuild or new QEMU observation is
+claimed; earlier failed/incomplete baseline results remain unresolved. Host C
+complete-run validation does not resolve source/toolchain acceptance or open the
+Phase 1A writer gate. ADRs remain proposed, later phases remain gated and revised
+milestone dates are needed before any push.

@@ -41,4 +41,26 @@ enum aegis_frame_v2_status aegis_check_segment_v2(
     struct aegis_event_v2_links *scratch, size_t capacity,
     size_t *count, uint8_t terminal_hash[32]);
 
+struct aegis_segment_v2_image {
+    const uint8_t *data;
+    size_t size;
+};
+
+/* Verify ordered images of a complete open run, including global IDs, backward
+ * parents and source lifetimes. run_id supplies run_size readable bytes; images
+ * supplies image_count entries and each entry supplies size readable bytes.
+ * All input must remain quiescent and disjoint from scratch/count/terminal_hash;
+ * those writable regions are also mutually disjoint. Scratch has capacity
+ * entries for the TOTAL run records, borrows input pointers, and may change on
+ * error. Zero capacity/null scratch permits only an empty run. No allocation/I/O.
+ * Success returns total count/hash, failure zeroes both. Comparisons are quadratic
+ * in total records, bounded by caller capacity; no performance claim. Only final
+ * truncation returns TRUNCATED; complete retained history errors take precedence.
+ * No blobs, signatures, source authentication, durability or repair permission. */
+enum aegis_frame_v2_status aegis_check_run_v2(
+    const uint8_t *run_id, size_t run_size,
+    const struct aegis_segment_v2_image *images, size_t image_count,
+    struct aegis_event_v2_links *scratch, size_t capacity,
+    size_t *count, uint8_t terminal_hash[32]);
+
 #endif

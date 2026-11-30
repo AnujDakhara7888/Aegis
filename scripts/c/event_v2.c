@@ -164,6 +164,8 @@ static int canonical(const uint8_t *data, size_t size, struct aegis_event_v2_lin
         parent = identifier(&r);
         if (r.ok && compare(event, parent) == 0)
             return 0;
+        parsed.parent_id = parent.data;
+        parsed.parent_size = parent.size;
     }
     parsed.source = (uint16_t)number(&r, 2);
     if (!parsed.source || parsed.source > 7)

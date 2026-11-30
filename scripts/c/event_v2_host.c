@@ -28,7 +28,8 @@ int main(void)
         if (!valid && (links.run_id || links.event_id || links.source_instance ||
                        links.previous_hash || links.run_size || links.event_size ||
                        links.source_size || links.source_sequence ||
-                       links.recorder_sequence || links.source))
+                       links.recorder_sequence || links.source || links.parent_id ||
+                       links.parent_size))
             return 3;
         if (memcmp(data, before, size) != 0)
             return 3;

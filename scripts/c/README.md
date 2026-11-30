@@ -165,6 +165,54 @@ undetectable without a trusted terminal anchor.
 Both cores compile against preserved SBUnix headers to RV64 relocatables. The
 segment core requires `aegis_check_event_v2_links` and compiler-generated `memcpy`;
 the event core requires compiler-generated `memcpy`/`memset`. Linking, target
-execution, complete-run C checks, clean SBUnix rebuilding and the failing prebuilt
+execution, clean SBUnix rebuilding and the failing prebuilt
 baseline investigation remain open. These host checks do not accept ADRs 0006/0007
 or open the v2 writer gate.
+
+
+## Complete runs
+
+`aegis_check_run_v2` verifies ordered byte images of a complete open run using
+caller-supplied scratch for the total event count. It checks the expected run ID,
+segment numbers starting at one, initial sequence one and zero predecessor,
+cross-segment sequence/hash continuity, global unique IDs, backward parents and
+source sequences starting at one per enum/instance lifetime. Only the final
+segment may be header-only. Each segment retains the exact 16 MiB/10,000-record
+limits. Complete retained corruption takes precedence over a later partial record;
+nonterminal truncation is invalid, while final truncation returns `TRUNCATED`.
+This status never authorizes repair. No partial count/hash is returned on error.
+
+Inputs, the image descriptor array and expected run ID remain unchanged; the
+caller must supply quiescent readable inputs and disjoint writable scratch/results.
+Scratch entries borrow input spans (now including optional parent IDs) and may
+change even on error. Capacity zero/null scratch allows only an empty run.
+Comparisons are quadratic in total records, bounded by caller capacity. There is
+no allocation, I/O, filesystem discovery, blob/signature verification, source
+identity authentication or durability guarantee. Valid terminal suffix deletion
+still passes without a trusted external terminal anchor. Existing single-frame
+and standalone-segment APIs retain their narrower context and behavior.
+
+[run_verify_host.c](run_verify_host.c) is a host-only batch adapter. Each request
+contains u32 big-endian scratch capacity, run-ID byte count, image count, run-ID
+bytes, then repeated u32 image sizes and image bytes. It caps capacity at 20,000,
+images at eight, run IDs at 129 bytes (to test rejection), individual images at
+16 MiB + 1 and combined input at 32 MiB. It reports
+`OK count terminal_hash`, `INVALID` or `TRUNCATED`; malformed framing/I/O exits 2,
+and input/output/scratch-boundary violations exit 3. Static buffers and this
+protocol are test infrastructure, not a product CLI or kernel channel.
+
+```sh
+python3 -m unittest discover -s scripts -p test_run_verify_c.py -v
+# All C-focused checks, optionally with the sanitizer flags above:
+python3 -m unittest discover -s scripts -p '*_c.py' -v
+```
+
+Eleven tests consume frozen complete-run fixtures and refuse the standalone
+counter-boundary fixture as a complete run. They check every linked-fixture cut,
+all generated four-event segment partitions, global parent/ID/source faults with
+fresh hashes/CRCs, header binding, interleaved NUL/Unicode source lifetimes,
+scratch exhaustion/reuse, exact segment limits and linked continuation beyond
+10,000 total records. Explicit controls accept missing blob bytes and deleted
+valid suffixes. Fixtures are never regenerated. Host success and RV64 compilation
+remain preparatory: target linking/execution, clean rebuilding and baseline
+investigation are open, ADRs remain proposed, and the writer gate stays closed.

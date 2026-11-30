@@ -65,7 +65,7 @@ An independent [C canonical-v2 checker](../scripts/c/README.md) now passes host
 fixture, malformed-input and boundary tests, including host sanitizers. It also
 compiles against preserved SBUnix headers to an RV64 relocatable object, still
 requiring linkage (including compiler-generated `memcpy`). This is not an encoder,
-complete-run C verifier, target fixture execution, source rebuild or kernel acceptance.
+target fixture execution, source rebuild or kernel acceptance.
 Host success does not satisfy the independent target C writer prerequisite.
 
 The independent C header/record frame decoders now also pass host permanent-byte,
@@ -83,6 +83,15 @@ existence, blobs or signed state. Header-only segments and valid deleted suffixe
 remain unauthenticated. Host sanitizer/fixture success and RV64 compilation still
 do not establish target acceptance, linking, a clean source rebuild or durability;
 see [whole-segment scope](../scripts/c/README.md#whole-segments).
+
+A separate C complete-run API now checks expected run binding, linked numbered
+segments, global IDs, backward parents and source continuity on host byte images.
+It retains per-segment limits and caller-bounded scratch, with quadratic total-run
+comparisons, no allocation/I/O, zero count/hash on failure and unchanged inputs.
+It does not check blobs/signatures, authenticate source identity or establish
+durability; valid deleted suffixes remain undetectable. Host tests/sanitizers and
+RV64 relocatables do not satisfy independent target execution. See
+[complete-run scope](../scripts/c/README.md#complete-runs).
 
 The read-only v2 cross-segment verifier checks supplied ordered images, global
 IDs, backward parents and source continuity. It does not discover files, validate

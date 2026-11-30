@@ -103,3 +103,10 @@ byte counts without changing files. Shared discovery/blob checks preserve strict
 layout and signed-state rejection. `Verify`/`BuildIndex` still reject truncation.
 Inspection requires a quiescent exclusively owned tree and is neither a snapshot,
 checkpoint authentication nor recovery authorization. Durable repair remains open.
+
+The independent C complete-run checker now validates supplied ordered byte images
+with global parent/ID/source state and segment-boundary continuity. Caller-owned
+scratch bounds total records; comparisons are quadratic, with no heap/I/O or
+partial count/hash on failure. This supplements Go/Python host format evidence;
+it neither checks blobs/signatures nor establishes target execution or recorder
+durability. See [C checker scope](../scripts/c/README.md#complete-runs).

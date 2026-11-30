@@ -164,3 +164,84 @@ enum aegis_frame_v2_status aegis_check_segment_v2(
         terminal_hash[i] = previous[i];
     return AEGIS_FRAME_V2_OK;
 }
+
+enum aegis_frame_v2_status aegis_check_run_v2(
+    const uint8_t *run_id, size_t run_size,
+    const struct aegis_segment_v2_image *images, size_t image_count,
+    struct aegis_event_v2_links *scratch, size_t capacity,
+    size_t *count, uint8_t terminal_hash[32])
+{
+    static const uint8_t zero[32] = {0};
+    const uint8_t *previous = zero;
+    uint64_t sequence = 0;
+    size_t n = 0;
+    *count = 0;
+    for (size_t i = 0; i < 32; ++i)
+        terminal_hash[i] = 0;
+    if (!run_size || run_size > 128 || !image_count || image_count > UINT32_MAX)
+        return AEGIS_FRAME_V2_INVALID;
+    for (size_t i = 0; i < run_size; ++i)
+        if (!alnum(run_id[i]) && !(i && (run_id[i] == '_' || run_id[i] == '-')))
+            return AEGIS_FRAME_V2_INVALID;
+    for (size_t i = 0; i < image_count; ++i) {
+        const uint8_t *data = images[i].data;
+        size_t size = images[i].size, offset, local = 0, header_run;
+        enum aegis_frame_v2_status status;
+        if (size > AEGIS_SEGMENT_V2_MAX)
+            return AEGIS_FRAME_V2_INVALID;
+        status = aegis_check_header_v2(data, size, &offset);
+        if (status != AEGIS_FRAME_V2_OK)
+            return status == AEGIS_FRAME_V2_TRUNCATED && i + 1 == image_count
+                       ? status : AEGIS_FRAME_V2_INVALID;
+        header_run = u32(data + 18);
+        if (!same_text(run_id, run_size, data + 22, header_run) ||
+            u32(data + 22 + header_run) != i + 1 || sequence == UINT64_MAX ||
+            u64(data + 26 + header_run) != sequence + 1 ||
+            !equal(data + 34 + header_run, previous, 32) ||
+            (offset == size && i + 1 < image_count))
+            return AEGIS_FRAME_V2_INVALID;
+        while (offset < size) {
+            struct aegis_event_v2_links links;
+            size_t consumed;
+            uint8_t digest[32];
+            int source_seen = 0, parent_seen;
+            if (local >= AEGIS_SEGMENT_V2_RECORDS || n >= capacity || sequence == UINT64_MAX)
+                return AEGIS_FRAME_V2_INVALID;
+            status = check_record(data + offset, size - offset, &consumed, digest, &links);
+            if (status != AEGIS_FRAME_V2_OK)
+                return status == AEGIS_FRAME_V2_TRUNCATED && i + 1 == image_count
+                           ? status : AEGIS_FRAME_V2_INVALID;
+            if (!same_text(links.run_id, links.run_size, run_id, run_size) ||
+                links.recorder_sequence != sequence + 1 ||
+                !equal(links.previous_hash, previous, 32))
+                return AEGIS_FRAME_V2_INVALID;
+            parent_seen = !links.parent_size;
+            for (size_t j = n; j > 0; --j) {
+                const struct aegis_event_v2_links *prior = scratch + j - 1;
+                if (same_text(links.event_id, links.event_size, prior->event_id, prior->event_size))
+                    return AEGIS_FRAME_V2_INVALID;
+                if (same_text(links.parent_id, links.parent_size, prior->event_id, prior->event_size))
+                    parent_seen = 1;
+                if (!source_seen && links.source == prior->source &&
+                    same_text(links.source_instance, links.source_size,
+                              prior->source_instance, prior->source_size)) {
+                    if (prior->source_sequence == UINT64_MAX ||
+                        links.source_sequence != prior->source_sequence + 1)
+                        return AEGIS_FRAME_V2_INVALID;
+                    source_seen = 1;
+                }
+            }
+            if (!parent_seen || (!source_seen && links.source_sequence != 1))
+                return AEGIS_FRAME_V2_INVALID;
+            scratch[n++] = links;
+            ++local;
+            sequence = links.recorder_sequence;
+            previous = data + offset + consumed - 36;
+            offset += consumed;
+        }
+    }
+    *count = n;
+    for (size_t i = 0; i < 32; ++i)
+        terminal_hash[i] = previous[i];
+    return AEGIS_FRAME_V2_OK;
+}

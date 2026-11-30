@@ -94,8 +94,14 @@
   recorder/hash continuity, local ID/source checks, exact 16 MiB/10,000-record
   limits and caller-bounded scratch; test permanent bytes/cuts, rehashed history,
   counter/capacity exhaustion and partial tails with host sanitizers. Compile
-  against preserved RV64 headers; target execution and cross-segment C checks
-  remain incomplete, and the writer prerequisite stays closed.
+  against preserved RV64 headers; the separate complete-run API below supplies
+  cross-segment host checks. Target execution remains incomplete; writer gate closed.
+- [x] Prepare independent C complete-run verification with expected run/header
+  binding, global IDs/backward parents/source lifetimes, exact segment limits and
+  caller-bounded total-run scratch. Check permanent runs/cuts, all four-event
+  partitions, rehashed cross-segment attacks, capacity reuse and limit continuation
+  on the host with sanitizers, plus RV64 compile-only probes. Target execution,
+  blobs/signatures and recorder durability remain open; writer gate stays closed.
 - [x] Implement and test the proposed segment header, bounded record, CRC32C,
   strict event decode, event hash, run/sequence/source/chain, and truncation checks.
 - [x] Add three permanent segment fixtures independently constructed in Python;
@@ -535,3 +541,17 @@ phase, push, tag, release or deployment.
 
 Phase 1A remains incomplete/unpushed despite the Phase 3 calendar window. Revised
 gate dates are needed; no alternate-date push or later-phase work is authorized.
+
+
+## Independent C complete-run preparation — 2026-11-29
+
+Phase 1A remains incomplete/unpushed despite the Phase 3 calendar window; revised
+gate dates are required. Started clean at `7160e79` and preserved the separate
+concurrent `1357d90` compile-runner checkpoint. Added C complete-run context,
+host adapter and eleven host tests; exact checks/coverage are in
+[project state](project-state.md). All nine Go packages/race, vet, formatting and
+77 Python tests pass; 41 C tests also pass host sanitizers. Final inputs pass
+RV64 compile probes, with no target linking/execution, clean build or QEMU rerun
+claimed. The earlier failing/incomplete baseline remains unresolved. Writer,
+rotation/blobs, synchronized recovery/I/O faults, signed checkpoints and durable
+index remain unfinished. Keep this section local; no later phase or push.
