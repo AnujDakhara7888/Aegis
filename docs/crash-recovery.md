@@ -104,3 +104,18 @@ Inspection changes no files and cannot authorize truncation, authenticate checkp
 bounds, establish durability or prove that a crash caused the incomplete bytes.
 A later repair must still check trusted checkpoint bounds and synchronize changes.
 Durable recovery and its I/O fault tests remain unfinished.
+
+### Independent C byte-image inspection (2026-11-30)
+
+`aegis_inspect_tail_v2` independently checks retained cross-segment history and
+reports its count/hash and final-segment retained/incomplete byte counts. It
+requires a complete final header and refuses complete corruption, nonterminal
+truncation and over-limit segments, including a fragment after 10,000 records.
+Failures return zero report fields; inputs are unchanged. Caller scratch bounds
+complete retained records, so an incomplete fragment needs no extra entry. See
+[C API and host checks](../scripts/c/README.md#retained-tail-inspection).
+
+This adds no filesystem repair, blob verification, signed-checkpoint authentication
+or synchronization. Host tests and RV64 compilation are preparatory; target
+execution and the v2 writer prerequisite remain incomplete. Recovery must still
+verify blobs and trusted checkpoint bounds under exclusive ownership before repair.

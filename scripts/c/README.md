@@ -216,3 +216,44 @@ scratch exhaustion/reuse, exact segment limits and linked continuation beyond
 valid suffixes. Fixtures are never regenerated. Host success and RV64 compilation
 remain preparatory: target linking/execution, clean rebuilding and baseline
 investigation are open, ADRs remain proposed, and the writer gate stays closed.
+
+## Retained-tail inspection
+
+`aegis_inspect_tail_v2` uses the complete-run history checks to inspect either a
+complete run or the prefix before an incomplete final record. Success returns
+`OK` and a report with retained count/hash, final-segment retained byte boundary
+and incomplete byte count. A complete run has zero incomplete bytes. The final
+header must be complete; partial headers return `TRUNCATED` with a zero report.
+Nonterminal truncation, complete corruption, invalid retained history, over-limit
+segments and a fragment after 10,000 complete records fail with a zero report.
+Incomplete record bytes establish no authoritative event fields or blob references.
+
+Scratch capacity counts only complete retained events, so capacity zero/null
+scratch supports a valid empty run followed by a partial record. Insufficient
+capacity for a complete event fails closed. Input images, descriptors and run ID
+remain unchanged; scratch may change on error. Inputs must remain quiescent and
+disjoint from scratch/results. The core has no allocation or I/O and uses the same
+caller-bounded quadratic history comparisons as strict run verification. Existing
+strict APIs retain their behavior and still refuse incomplete records.
+
+The existing host adapter accepts `--inspect-tail` to select this API using the
+same bounded input protocol. Success adds `retained_bytes incomplete_bytes` after
+`OK count terminal_hash`; error responses and exit codes are unchanged. Its guards
+check input immutability, scratch capacity, zero failure fields and exact byte
+partitioning. It is test infrastructure, not a product recovery command.
+
+```sh
+python3 -m unittest discover -s scripts -p test_tail_inspect_c.py -v
+```
+
+Eleven tests run through `make check`: every permanent complete-run byte cut with
+pinned retained boundaries/counts/hashes; partial headers/nonterminal cuts; all
+four-event partitions; rehashed global-history attacks beside fragments; complete
+CRC/invalid-length failures; exact scratch/byte/record limits and reuse; Unicode/
+NUL source identities; malformed adapter input; unavailable blobs/deleted suffix
+controls. Generated stress cases supplement frozen bytes without changing fixtures.
+
+Inspection does not authenticate checkpoints, check blob bytes, prove a crash,
+authorize truncation or establish durability. Target linking/execution, clean
+SBUnix rebuilding and baseline investigation remain open. Host success and RV64
+relocatables do not accept ADRs 0006/0007 or open the v2 writer prerequisite.

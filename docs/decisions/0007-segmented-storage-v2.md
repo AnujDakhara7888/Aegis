@@ -119,3 +119,13 @@ capacity and exact-limit checks supplement single-segment tests. No format/fixtu
 was changed. Target linking/execution, blob/signature verification and durability
 are not established by this section; this ADR remains proposed and the independent
 target C writer prerequisite stays closed.
+
+## Independent C tail-inspection preparation, 2026-11-30
+
+The [C tail inspector](../../scripts/c/README.md#retained-tail-inspection) now
+reports a verified retained count/hash and final-segment byte boundary before an
+incomplete final record. Permanent-byte cuts and adversarial/capacity/exact-limit
+host tests preserve strict corruption checks and zero failure outputs. No frozen
+bytes changed. Inspection does not authorize repair, verify blobs/checkpoints,
+establish target execution or durability, accept this ADR or open the independent
+target C writer prerequisite.

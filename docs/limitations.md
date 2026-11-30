@@ -128,3 +128,11 @@ or blob failure returns no partial report. This read-only API requires a quiesce
 exclusively owned tree and retains the run in memory. It changes no files, does not
 authenticate checkpoint bounds, prove a crash occurred or authorize truncation.
 Strict verification and index building still reject incomplete final records.
+
+The independent C tail inspector now reports retained complete-run count/hash and
+final-segment retained/incomplete bytes on host images. It rejects partial headers,
+complete corruption and over-limit segments, returns zero report fields on errors
+and performs no allocation, I/O or input mutation. It does not verify blob bytes,
+authenticate checkpoint bounds, establish target execution/durability or authorize
+repair. The independent target C writer prerequisite remains closed; see
+[inspector scope](../scripts/c/README.md#retained-tail-inspection).

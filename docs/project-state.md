@@ -1,6 +1,6 @@
 # Project state
 
-Updated: 2026-11-29 (America/New_York).
+Updated: 2026-11-30 (America/New_York).
 
 Current milestone: Phase 1A segmented recorder v2 is active and incomplete.
 Runtime v1 signed sealing is complete at `035b23b`. The design correction,
@@ -24,9 +24,9 @@ The automation now permits a normal `origin/main` push only on 2026-11-05 if the
 entire Phase 1A gate passes. The owner revised all phase dates on October 30 to
 target completion by December 31, 2026; see the current schedule in
 [roadmap](roadmap.md). The original November 8 gate in historical notes is
-superseded. The November 5 gate was missed; no push was attempted. The November 26
-independent-C-whole-segment section started with a clean `main` at `421a475`,
-twenty-two ahead and zero behind cached `origin/main`. Remote state was not refreshed
+superseded. The November 5 gate was missed; no push was attempted. The November 30
+independent-C-tail-inspection section started with a clean `main` at `a6a6482`,
+twenty-five ahead and zero behind cached `origin/main`. Remote state was not refreshed
 today; the last successful fetch was November 5.
 Later phases require earlier phases to be complete and pushed. No later phase has
 begun. Supplied SBUnix at `8aed0eb` and its separately identified local userspace
@@ -34,6 +34,64 @@ inputs are now preserved; target link/build support and independent C fixture
 acceptance remain incomplete. See the [source intake](sbunix-source-audit.md).
 Revised gate dates are needed; the current schedule permits no alternate-date push
 or Phase 1B start while Phase 1A remains incomplete.
+
+## Independent C retained-tail preparation — 2026-11-30
+
+The actual America/New_York calendar window is Phase 3; earliest incomplete,
+unpushed Phase 1A remains the only permitted work. November 5/13/24 gates missed
+their prerequisites; revised gate dates are required. Preserved all twenty-five
+local commits and the clean starting tree. No remote refresh, fresh divergence
+claim, later-phase work or alternate-date push.
+
+Added [C tail inspection](../scripts/c/README.md#retained-tail-inspection) and
+eleven [host tests](../scripts/test_tail_inspect_c.py). It shares complete-run
+history checks and returns retained count/hash and final-segment retained/incomplete
+bytes only after verifying the entire retained prefix. It requires a complete
+final header and rejects complete corruption, nonterminal truncation, invalid
+retained history and over-limit segments, including a fragment after 10,000 records.
+Reports are zero on failure; scratch is caller-bounded for complete retained events.
+No allocation, I/O or input mutation. Existing strict C APIs retain their behavior.
+
+Tests consume every permanent complete-run byte cut with pinned retained locations,
+counts and hashes; generated four-event partitions, freshly hashed history attacks,
+invalid lengths/CRC, exact scratch/byte/record limits, source identities and adapter
+failures supplement them. Controls retain unavailable-blob and deleted-suffix
+acceptance: inspection cannot authenticate checkpoints, verify blob bytes, prove a
+crash, authorize repair or establish durability. No frozen format/fixture changed.
+
+Section validation:
+
+- `GOCACHE=/tmp/aegis-go-build-cache make check` passed formatting, all nine Go
+  packages, race detection, vet and 88 Python tests. Normal/race Go results were
+  cached. Log: `/tmp/aegis-tail-full-20261130.log`.
+- All 52 C-focused tests passed Clang 22.1.7 AddressSanitizer/UndefinedBehavior-
+  Sanitizer. Log: `/tmp/aegis-tail-sanitizers-20261130.log`.
+- A separate instrumented eleven-test tail suite passed. LLVM line coverage is
+  100% for the new inspector wrapper (6/6) and shared `check_run` helper (86/86).
+  Tail-suite-only segment-core coverage is 71.55% lines (166/232), 76.85% regions,
+  69.16% branches; this subset does not invoke the three existing public strict
+  APIs. Their regressions pass above. No Go package changed for coverage.
+  Evidence: `/tmp/aegis-c-tail-coverage-20261130-w62y07y2`.
+- Verified-source compile probes passed on final C inputs with Clang 22.1.7:
+  `/tmp/aegis-rv64-tail-20261130`. All three ABI/event/segment RV64 relocatables
+  pass ELF header checks; the segment object still requires
+  `aegis_check_event_v2_links` and `memcpy`. All 323 supplied identities at
+  `8aed0eb` and the offline source bundle still verify.
+- All 41 unique local Markdown file targets exist. A limited known-secret-pattern
+  scan found no matches in 139 tracked/nonignored worktree files (private-key
+  headers, AWS IDs, GitHub/OpenAI shapes and credential-bearing HTTP URLs only;
+  not exhaustive). Frozen fixtures, Go/runtime/v1, source bundle, dependencies and
+  Makefile are unchanged. Diff whitespace checks pass.
+
+No working target linker was found in PATH or inspected Homebrew LLVM/RISC-V
+executable paths. No link/target execution, clean source build, new QEMU observation
+or complete milestone gate is claimed. Earlier failed/incomplete prebuilt baseline
+observations remain unresolved. Working target linking/clean rebuilding, baseline
+investigation and independent target C fixture acceptance still block the writer.
+Durable segments/rotation/blobs, synchronized recovery/I/O faults, signed checkpoints
+and durable index publication remain unfinished. ADRs stay proposed; keep this
+passing section local. Revised gate dates are needed before pushing; no Phase 1B
+start until Phase 1A completes and pushes.
 
 ## Independent C complete-run preparation — 2026-11-29
 

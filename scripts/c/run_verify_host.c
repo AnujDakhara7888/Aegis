@@ -1,5 +1,6 @@
 /* Host-only adapter: capacity, run-size, image-count (u32 BE), run bytes,
- * then repeated u32 sizes and images. This is not a kernel transport. */
+ * then repeated u32 sizes and images. --inspect-tail selects read-only tail
+ * inspection. This is not a kernel transport. */
 #include "segment_v2.h"
 #include <stdio.h>
 #include <string.h>
@@ -14,16 +15,19 @@ static uint32_t u32(const uint8_t *p)
            ((uint32_t)p[2] << 8) | p[3];
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
     static uint8_t data[MAX_TOTAL], before[MAX_TOTAL];
     static struct aegis_event_v2_links scratch[MAX_SCRATCH + 1];
     uint8_t prefix[12], run[129], run_before[129], digest[32], guard[sizeof(scratch[0])];
     struct aegis_segment_v2_image images[MAX_IMAGES], images_before[MAX_IMAGES];
     size_t n;
+    int inspect = argc == 2 && strcmp(argv[1], "--inspect-tail") == 0;
+    if (argc != 1 && !inspect)
+        return 2;
     while ((n = fread(prefix, 1, sizeof(prefix), stdin)) != 0) {
         uint32_t capacity, run_size, image_count;
-        size_t total = 0, count = (size_t)-1;
+        size_t total = 0, count = (size_t)-1, retained = 0, incomplete = 0;
         enum aegis_frame_v2_status status;
         if (n != sizeof(prefix))
             return 2;
@@ -52,19 +56,36 @@ int main(void)
         memset(digest, 0xa5, sizeof(digest));
         memset(guard, 0xa5, sizeof(guard));
         memcpy(scratch + capacity, guard, sizeof(guard));
-        status = aegis_check_run_v2(run, run_size, image_count ? images : 0, image_count,
-                                   capacity ? scratch : 0, capacity, &count, digest);
+        if (inspect) {
+            struct aegis_tail_v2_report report;
+            memset(&report, 0xa5, sizeof(report));
+            status = aegis_inspect_tail_v2(run, run_size, image_count ? images : 0,
+                                          image_count, capacity ? scratch : 0,
+                                          capacity, &report);
+            count = report.count;
+            memcpy(digest, report.terminal_hash, sizeof(digest));
+            retained = report.final_segment_bytes;
+            incomplete = report.incomplete_tail_bytes;
+        } else {
+            status = aegis_check_run_v2(run, run_size, image_count ? images : 0, image_count,
+                                       capacity ? scratch : 0, capacity, &count, digest);
+        }
         if (memcmp(before, data, total) || memcmp(run_before, run, run_size) ||
             memcmp(images_before, images, image_count * sizeof(images[0])) ||
             memcmp(scratch + capacity, guard, sizeof(guard)) || count > capacity)
             return 3;
         if (status == AEGIS_FRAME_V2_OK) {
+            if (inspect && (!image_count || retained > images[image_count - 1].size ||
+                            incomplete != images[image_count - 1].size - retained))
+                return 3;
             printf("OK %zu ", count);
             for (size_t i = 0; i < sizeof(digest); ++i)
                 printf("%02x", (unsigned)digest[i]);
+            if (inspect)
+                printf(" %zu %zu", retained, incomplete);
             putchar('\n');
         } else {
-            if (count)
+            if (count || retained || incomplete)
                 return 3;
             for (size_t i = 0; i < sizeof(digest); ++i)
                 if (digest[i])

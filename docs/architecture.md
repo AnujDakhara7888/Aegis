@@ -110,3 +110,9 @@ scratch bounds total records; comparisons are quadratic, with no heap/I/O or
 partial count/hash on failure. This supplements Go/Python host format evidence;
 it neither checks blobs/signatures nor establishes target execution or recorder
 durability. See [C checker scope](../scripts/c/README.md#complete-runs).
+
+The independent C tail inspector applies those run-history checks to the retained
+prefix before an incomplete final record and returns a final-segment byte boundary
+without input changes or I/O. Partial headers and complete corruption return no
+report. It does not authenticate checkpoints, verify blob bytes or authorize repair;
+see [tail inspector scope](../scripts/c/README.md#retained-tail-inspection).

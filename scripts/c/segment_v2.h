@@ -63,4 +63,28 @@ enum aegis_frame_v2_status aegis_check_run_v2(
     struct aegis_event_v2_links *scratch, size_t capacity,
     size_t *count, uint8_t terminal_hash[32]);
 
+struct aegis_tail_v2_report {
+    size_t count;
+    uint8_t terminal_hash[32];
+    size_t final_segment_bytes;
+    size_t incomplete_tail_bytes;
+};
+
+/* Read-only inspection of a complete run or the verified prefix before an
+ * incomplete FINAL RECORD. A complete final header is required. Same input,
+ * scratch, disjointness and quiescence requirements as aegis_check_run_v2;
+ * report is writable and disjoint from all other regions. Capacity bounds only
+ * complete retained records, not the incomplete fragment. Success returns OK,
+ * count/hash of the retained run and the segment-local final retained boundary
+ * plus incomplete byte count (zero for a complete run). Errors zero the whole
+ * report; scratch may change. Partial headers, nonterminal truncation, complete
+ * corruption and fragments after 10000 complete records fail. No input mutation,
+ * allocation, I/O, blob/checkpoint authentication, durability or repair permission.
+ * Valid suffix deletion remains undetectable without an external trusted anchor. */
+enum aegis_frame_v2_status aegis_inspect_tail_v2(
+    const uint8_t *run_id, size_t run_size,
+    const struct aegis_segment_v2_image *images, size_t image_count,
+    struct aegis_event_v2_links *scratch, size_t capacity,
+    struct aegis_tail_v2_report *report);
+
 #endif

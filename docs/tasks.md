@@ -555,3 +555,23 @@ RV64 compile probes, with no target linking/execution, clean build or QEMU rerun
 claimed. The earlier failing/incomplete baseline remains unresolved. Writer,
 rotation/blobs, synchronized recovery/I/O faults, signed checkpoints and durable
 index remain unfinished. Keep this section local; no later phase or push.
+
+## Independent C retained-tail preparation — 2026-11-30
+
+- [x] Inspect complete runs or a verified retained prefix before an incomplete
+  final record in C, reporting exact local boundaries without writes or repair.
+- [x] Reject partial headers, nonterminal truncation, complete retained corruption,
+  scratch exhaustion and over-limit segments with zero report fields.
+- [x] Check every permanent complete-run byte cut, partitions, semantic attacks,
+  exact limits, capacity reuse and unavailable-blob/deleted-suffix controls.
+- [x] Pass `make check` (nine Go packages/race, vet, formatting, 88 Python tests),
+  52 C sanitizer tests and verified-source RV64 compile probes. Inspector/shared
+  run-helper line coverage is 100%; exact subset scope is in
+  [project state](project-state.md).
+- [ ] Resolve target linking/clean rebuilding, failing baseline and independent
+  target C fixture acceptance; implement remaining Phase 1A durability work.
+
+Remain in incomplete/unpushed Phase 1A despite the Phase 3 calendar window.
+November 5/13/24 gates missed prerequisites; revised gate dates are required.
+ADRs remain proposed and the writer prerequisite stays closed. Keep this checkpoint
+local; no later-phase start or alternate-date push.

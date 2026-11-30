@@ -165,16 +165,17 @@ enum aegis_frame_v2_status aegis_check_segment_v2(
     return AEGIS_FRAME_V2_OK;
 }
 
-enum aegis_frame_v2_status aegis_check_run_v2(
+static enum aegis_frame_v2_status check_run(
     const uint8_t *run_id, size_t run_size,
     const struct aegis_segment_v2_image *images, size_t image_count,
     struct aegis_event_v2_links *scratch, size_t capacity,
-    size_t *count, uint8_t terminal_hash[32])
+    size_t *count, uint8_t terminal_hash[32],
+    size_t *final_segment_bytes, size_t *incomplete_tail_bytes)
 {
     static const uint8_t zero[32] = {0};
     const uint8_t *previous = zero;
     uint64_t sequence = 0;
-    size_t n = 0;
+    size_t n = 0, retained = 0, incomplete = 0;
     *count = 0;
     for (size_t i = 0; i < 32; ++i)
         terminal_hash[i] = 0;
@@ -205,13 +206,19 @@ enum aegis_frame_v2_status aegis_check_run_v2(
             size_t consumed;
             uint8_t digest[32];
             int source_seen = 0, parent_seen;
-            if (local >= AEGIS_SEGMENT_V2_RECORDS || n >= capacity || sequence == UINT64_MAX)
+            if (local >= AEGIS_SEGMENT_V2_RECORDS ||
+                (!final_segment_bytes && n >= capacity) || sequence == UINT64_MAX)
                 return AEGIS_FRAME_V2_INVALID;
             status = check_record(data + offset, size - offset, &consumed, digest, &links);
+            if (status == AEGIS_FRAME_V2_TRUNCATED && i + 1 == image_count &&
+                final_segment_bytes) {
+                incomplete = size - offset;
+                break;
+            }
             if (status != AEGIS_FRAME_V2_OK)
                 return status == AEGIS_FRAME_V2_TRUNCATED && i + 1 == image_count
                            ? status : AEGIS_FRAME_V2_INVALID;
-            if (!same_text(links.run_id, links.run_size, run_id, run_size) ||
+            if (n >= capacity || !same_text(links.run_id, links.run_size, run_id, run_size) ||
                 links.recorder_sequence != sequence + 1 ||
                 !equal(links.previous_hash, previous, 32))
                 return AEGIS_FRAME_V2_INVALID;
@@ -239,9 +246,36 @@ enum aegis_frame_v2_status aegis_check_run_v2(
             previous = data + offset + consumed - 36;
             offset += consumed;
         }
+        retained = offset;
     }
     *count = n;
     for (size_t i = 0; i < 32; ++i)
         terminal_hash[i] = previous[i];
+    if (final_segment_bytes) {
+        *final_segment_bytes = retained;
+        *incomplete_tail_bytes = incomplete;
+    }
     return AEGIS_FRAME_V2_OK;
+}
+
+enum aegis_frame_v2_status aegis_check_run_v2(
+    const uint8_t *run_id, size_t run_size,
+    const struct aegis_segment_v2_image *images, size_t image_count,
+    struct aegis_event_v2_links *scratch, size_t capacity,
+    size_t *count, uint8_t terminal_hash[32])
+{
+    return check_run(run_id, run_size, images, image_count, scratch, capacity,
+                     count, terminal_hash, 0, 0);
+}
+
+enum aegis_frame_v2_status aegis_inspect_tail_v2(
+    const uint8_t *run_id, size_t run_size,
+    const struct aegis_segment_v2_image *images, size_t image_count,
+    struct aegis_event_v2_links *scratch, size_t capacity,
+    struct aegis_tail_v2_report *report)
+{
+    *report = (struct aegis_tail_v2_report){0};
+    return check_run(run_id, run_size, images, image_count, scratch, capacity,
+                     &report->count, report->terminal_hash,
+                     &report->final_segment_bytes, &report->incomplete_tail_bytes);
 }
